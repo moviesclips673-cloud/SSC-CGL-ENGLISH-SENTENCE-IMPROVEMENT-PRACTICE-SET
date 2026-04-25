@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL Pro Mock Test</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+
+/* LAYOUT */
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+}
+
+/* OPTIONS */
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+/* BUTTONS */
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.primary{ background:#2563eb; color:white;}
+.danger{ background:#dc2626; color:white;}
+.submit{ background:#16a34a; color:white;}
+
+/* PANEL */
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+}
+.attempted{ background:#f59e0b !important; }
+
+/* TIMER */
+.timer{ color:#facc15; font-size:18px; }
+
+/* MOBILE */
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">SSC CGL MOCK TEST (Sentence Improvement) </div>
+
+<div style="text-align:center;">
+⏱ Time Left: <span id="timer" class="timer">15:00</span>
+</div>
+
+<div class="main">
+
+<div class="left">
+<div class="card">
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button class="primary" onclick="nextQ()">Save & Next</button>
+<button class="danger" onclick="clearAns()">Clear</button>
+<button class="submit" onclick="submitQuiz()">Submit</button>
+
+<div id="result"></div>
+</div>
+</div>
+
+<div class="right">
+<div class="card" id="panel"></div>
+</div>
+
+</div>
+
+<!-- SOUND -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+{
+q:"After the old building was pulled out, the building contractor surveyed the progress of the work.",
+opt:["was pulled down","No substitution","was pulled up","was pulled over"],
+ans:"was pulled down"
+},
+
+{
+q:"The apple a day keeps the doctor away.",
+opt:["No substitution","An apple a day","The apples a day","A apple a day"],
+ans:"An apple a day"
+},
+
+{
+q:"The herd are grazing in the fields far away from the farmer’s hut.",
+opt:["The herd is grazed","The herd has grazing","No substitution","The herd is grazing"],
+ans:"The herd is grazing"
+},
+
+{
+q:"Sunil have been working as a personal assistant to the Director for two years.",
+opt:["has been worked","is working","has been working","No substitution"],
+ans:"has been working"
+},
+
+{
+q:"The shopkeeper would have fined her if he come to know that she damaged the toy on exhibit.",
+opt:["No substitution","he came to knew","he came to know","he comes to knew"],
+ans:"he came to know"
+},
+
+{
+q:"What were the examples that the writer gave to proved his point?",
+opt:["give for proving his point","No substitution","given to prove his point","gave to prove his point"],
+ans:"gave to prove his point"
+},
+
+{
+q:"If you are not able to go out, did not worry.",
+opt:["worrying not","No substitution","don’t worried","do not worry"],
+ans:"do not worry"
+},
+
+{
+q:"The warden punished the students who violates the rules of the hostel.",
+opt:["who is violating","who violated","No substitution","who are violate"],
+ans:"who violated"
+},
+
+{
+q:"The minister, along with his team members, is expected to arrive shortly.",
+opt:["are expect to arrive","are being expected to arrive","are expected to arrive","No substitution"],
+ans:"No substitution"
+},
+
+{
+q:"Many artists were almost without any work during the pandemic.",
+opt:["No substitution","any without almost","without any almost","almost any without"],
+ans:"No substitution"
+},
+
+{
+q:"Sameer gave very less information to Muneer about the progress of the work.",
+opt:["gave very little information","No substitution","gave very less informations","give very less information"],
+ans:"gave very little information"
+},
+
+{
+q:"The news are true.",
+opt:["are being true","is true","No substitution","is being true"],
+ans:"is true"
+},
+
+{
+q:"The crowd have gathered around the area to watch the actors.",
+opt:["have gather around the area","has gathered around the area","have gathered in the area","No substitution required"],
+ans:"has gathered around the area"
+},
+
+{
+q:"Fierce competition against restaurants has driven up the prices.",
+opt:["along","No improvement required","through","among"],
+ans:"No improvement required"
+},
+
+{
+q:"I wish I have come an hour sooner.",
+opt:["had","will","No improvement required","has"],
+ans:"had"
+},
+
+{
+q:"Preparing children for uncertainties keeps them in readiness to face challenges.",
+opt:["keeps them for readiness","keep them ready","No improvement required","keep them to be ready"],
+ans:"No improvement required"
+},
+
+{
+q:"The teacher advised the children to not went near the lake.",
+opt:["don't go","not to go","not to be going","No improvement"],
+ans:"not to go"
+},
+
+{
+q:"He fell over in studies owing to his illness.",
+opt:["No improvement required","fell for","fell out","fell behind"],
+ans:"fell behind"
+},
+
+{
+q:"He will lose all his wealth if he doesn't mends his ways.",
+opt:["don't mends","do not mend","doesn't mend","No improvement required"],
+ans:"doesn't mend"
+},
+
+{
+q:"A need of an hour is to provide employment to the youth of the country.",
+opt:["The need of an","The need in an","No improvement required","The need of the"],
+ans:"The need of the"
+},
+ 
+
+{
+q:"Bats huddle together to get warm of each other’s body.",
+opt:["warming from","warm off","No improvement required","warmth from"],
+ans:"warmth from"
+},
+
+{
+q:"The prisoners are kept at constant surveillance.",
+opt:["kept by","kept under","kept with","No improvement"],
+ans:"kept under"
+},
+
+{
+q:"Your bonus will dependent the quality of your work.",
+opt:["is dependable","depends on","being dependent","No correction required"],
+ans:"depends on"
+},
+
+{
+q:"He did not ask for a raise since he had fear to lose his job.",
+opt:["was fearful of","was feared to","was afraid to","No correction required"],
+ans:"was afraid to"
+},
+
+{
+q:"The organizer agreed to shift the conference at some place convenience to all participants.",
+opt:["any of the place convenient","at places convenient","No correction required","to a place convenient"],
+ans:"to a place convenient"
+},
+
+{
+q:"As compared to last year there has been a sharp rise in interest rates.",
+opt:["sharper rise of","as sharp a rise","sharp rises in","No correction required"],
+ans:"No correction required"
+},
+
+{
+q:"In the 1970s banks required to submit their detailed plans of expansion to RBI.",
+opt:["were required to submit","required for submission","are required to submit","No correction required"],
+ans:"were required to submit"
+},
+
+{
+q:"Many employees are hesitate to volunteer for assignments in a foreign country because of language and cultural issues.",
+opt:["hesitated to volunteer","hesitant to volunteer","hesitating volunteer","No correction required"],
+ans:"hesitant to volunteer"
+},
+
+{
+q:"Salaries in state owned enterprises today have to be in line on prevailing market rates in order to reduce turnover.",
+opt:["been on line with","to be aligned on","No correction required","to be in line with"],
+ans:"to be in line with"
+},
+
+{
+q:"As a member of the Cabinet, Aiyar had the opportunity to observe debates and see which they were resolved.",
+opt:["about they being resolved","that it was resolved","No correction required","how they were resolved"],
+ans:"how they were resolved"
+},
+
+{
+q:"The Board has inability to provide any proper strategy to outdo the competition.",
+opt:["not being able to provide","has been unable to provide","cannot provide for","No correction required"],
+ans:"has been unable to provide"
+},
+
+{
+q:"Did the court not intervened the matter many students would have been denied admission.",
+opt:["Because the court intervened in","Until the court had intervened","Had the court not intervened in","No correction required"],
+ans:"Had the court not intervened in"
+},
+
+{
+q:"Budget hotels are being set up across the country to provide travellers with accommodation at reasonable rates.",
+opt:["are to be set in","will be set","have been setting up around","No correction required"],
+ans:"No correction required"
+},
+
+{
+q:"Directly the meeting commenced then the Board called for the Chairman’s resignation.",
+opt:["No sooner had the meeting commenced than","As soon as the meeting commenced when","Hardly did the meeting commenced","No correction required"],
+ans:"No sooner had the meeting commenced than"
+},
+
+{
+q:"The Director said that he did not want to see neither of the student who had failed and ordered them to leave.",
+opt:["none of the students","one of the student","No correction required","any of the students"],
+ans:"any of the students"
+},
+
+{
+q:"He was determined in completing the project despite opposition from the union.",
+opt:["on completing","to complete","for completion","No correction required"],
+ans:"to complete"
+},
+
+{
+q:"In his speech he failed to emphasize the only great reason why Government programmes have not benefited the poor.",
+opt:["greatest reason why","only greatest reason","only greatest reason for","No correction required"],
+ans:"greatest reason why"
+},
+
+{
+q:"Each of the loan must be approved by the Branch Manager.",
+opt:["Every loan","Each one of the loan","Any of the loan","No correction required"],
+ans:"Every loan"
+},
+
+{
+q:"The issue was taken before the Municipal Corporation meeting last week.",
+opt:["taking place at","taken after","No correction required","taken up at"],
+ans:"taken up at"
+},
+
+{
+q:"He has asked for the names of those employees involved in the project.",
+opt:["had asked","having asked about","was asked that","No correction required"],
+ans:"No correction required"
+},
+
+ 
+
+{
+q:"Bats huddle together to get warm of each other’s body.",
+opt:["warming from","warm off","No improvement required","warmth from"],
+ans:"warmth from"
+},
+
+{
+q:"The prisoners are kept at constant surveillance.",
+opt:["kept by","kept under","kept with","No improvement"],
+ans:"kept under"
+},
+
+{
+q:"Your bonus will dependent the quality of your work.",
+opt:["is dependable","depends on","being dependent","No correction required"],
+ans:"depends on"
+},
+
+{
+q:"He did not ask for a raise since he had fear to lose his job.",
+opt:["was fearful of","was feared to","was afraid to","No correction required"],
+ans:"was afraid to"
+},
+
+{
+q:"The organizer agreed to shift the conference at some place convenience to all participants.",
+opt:["any of the place convenient","at places convenient","No correction required","to a place convenient"],
+ans:"to a place convenient"
+},
+
+{
+q:"As compared to last year there has been a sharp rise in interest rates.",
+opt:["sharper rise of","as sharp a rise","sharp rises in","No correction required"],
+ans:"No correction required"
+},
+
+{
+q:"In the 1970s banks required to submit their detailed plans of expansion to RBI.",
+opt:["were required to submit","required for submission","are required to submit","No correction required"],
+ans:"were required to submit"
+},
+
+{
+q:"Many employees are hesitate to volunteer for assignments in a foreign country because of language and cultural issues.",
+opt:["hesitated to volunteer","hesitant to volunteer","hesitating volunteer","No correction required"],
+ans:"hesitant to volunteer"
+},
+
+{
+q:"Salaries in state owned enterprises today have to be in line on prevailing market rates in order to reduce turnover.",
+opt:["been on line with","to be aligned on","No correction required","to be in line with"],
+ans:"to be in line with"
+},
+
+{
+q:"As a member of the Cabinet, Aiyar had the opportunity to observe debates and see which they were resolved.",
+opt:["about they being resolved","that it was resolved","No correction required","how they were resolved"],
+ans:"how they were resolved"
+},
+
+{
+q:"The Board has inability to provide any proper strategy to outdo the competition.",
+opt:["not being able to provide","has been unable to provide","cannot provide for","No correction required"],
+ans:"has been unable to provide"
+},
+
+{
+q:"Did the court not intervened the matter many students would have been denied admission.",
+opt:["Because the court intervened in","Until the court had intervened","Had the court not intervened in","No correction required"],
+ans:"Had the court not intervened in"
+},
+
+{
+q:"Budget hotels are being set up across the country to provide travellers with accommodation at reasonable rates.",
+opt:["are to be set in","will be set","have been setting up around","No correction required"],
+ans:"No correction required"
+},
+
+{
+q:"Directly the meeting commenced then the Board called for the Chairman’s resignation.",
+opt:["No sooner had the meeting commenced than","As soon as the meeting commenced when","Hardly did the meeting commenced","No correction required"],
+ans:"No sooner had the meeting commenced than"
+},
+
+{
+q:"The Director said that he did not want to see neither of the student who had failed and ordered them to leave.",
+opt:["none of the students","one of the student","No correction required","any of the students"],
+ans:"any of the students"
+},
+
+{
+q:"He was determined in completing the project despite opposition from the union.",
+opt:["on completing","to complete","for completion","No correction required"],
+ans:"to complete"
+},
+
+{
+q:"In his speech he failed to emphasize the only great reason why Government programmes have not benefited the poor.",
+opt:["greatest reason why","only greatest reason","only greatest reason for","No correction required"],
+ans:"greatest reason why"
+},
+
+{
+q:"Each of the loan must be approved by the Branch Manager.",
+opt:["Every loan","Each one of the loan","Any of the loan","No correction required"],
+ans:"Every loan"
+},
+
+{
+q:"The issue was taken before the Municipal Corporation meeting last week.",
+opt:["taking place at","taken after","No correction required","taken up at"],
+ans:"taken up at"
+},
+
+{
+q:"He has asked for the names of those employees involved in the project.",
+opt:["had asked","having asked about","was asked that","No correction required"],
+ans:"No correction required"
+}
+
+];
+
+
+
+let current=0,answers={},time=900,interval,submitted=false;
+
+function playSound(id){ document.getElementById(id).play(); }
+
+function loadQ(){
+let q=questions[current];
+document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+let optDiv=document.getElementById("options");
+optDiv.innerHTML="";
+
+q.opt.forEach(o=>{
+let d=document.createElement("div");
+d.className="option";
+d.innerText=o;
+
+if(answers[current]==o) d.classList.add("selected");
+
+d.onclick=()=>{
+if(submitted) return;
+playSound("clickSound");
+answers[current]=o;
+document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+d.classList.add("selected");
+document.getElementById("btn"+current).classList.add("attempted");
+}
+optDiv.appendChild(d);
+});
+
+if(submitted) review();
+}
+
+function review(){
+let q=questions[current];
+
+document.querySelectorAll(".option").forEach(opt=>{
+opt.classList.remove("selected");
+
+if(opt.innerText===q.ans){
+opt.classList.add("correct");
+}
+
+if(answers[current] && answers[current]!==q.ans && opt.innerText===answers[current]){
+opt.classList.add("wrong");
+}
+});
+}
+
+function createPanel(){
+let p=document.getElementById("panel");
+questions.forEach((_,i)=>{
+let b=document.createElement("button");
+b.innerText=i+1;
+b.className="qbtn";
+b.id="btn"+i;
+b.onclick=()=>{current=i;loadQ();}
+p.appendChild(b);
+});
+}
+
+function nextQ(){ 
+  if(current < questions.length - 1){
+    current++;
+    loadQ();
+  } else {
+    submitQuiz(); // last question pe auto submit (optional but best)
+  }
+}
+function clearAns(){ if(!submitted){ delete answers[current]; loadQ(); } }
+
+function submitQuiz(){
+submitted=true;
+playSound("submitSound");
+clearInterval(interval);
+
+let c=0,w=0;
+questions.forEach((q,i)=>{
+if(!answers[i]) return;
+if(answers[i]==q.ans) c++; else w++;
+});
+
+let score=c-(w*0.25);
+let percent=(score/questions.length)*100;
+/* percentile fake realistic */
+let percentile=Math.min(99,Math.floor(percent+Math.random()*10));
+
+let rank="Beginner";
+if(percent>=80) rank="Topper 🏆";
+else if(percent>=60) rank="Advanced";
+else if(percent>=40) rank="Average";
+
+document.getElementById("result").innerHTML=
+`<h3>Score: ${score}</h3>
+<p>Correct: ${c} | Wrong: ${w}</p>
+<p>Percent: ${percent.toFixed(2)}%</p>
+<p>Percentile: ${percentile}</p>
+<h3>Rank: ${rank}</h3>`;
+
+loadQ();
+}
+
+function timerRun(){
+interval=setInterval(()=>{
+time--;
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("timer").innerText=`${m}:${s<10?"0":""+s}`;
+if(time<=0) submitQuiz();
+},1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+
+</body>
+</html>

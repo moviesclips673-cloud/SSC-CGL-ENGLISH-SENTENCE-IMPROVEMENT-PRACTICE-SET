@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL Pro Mock Test</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+
+/* LAYOUT */
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+}
+
+/* OPTIONS */
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+/* BUTTONS */
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.primary{ background:#2563eb; color:white;}
+.danger{ background:#dc2626; color:white;}
+.submit{ background:#16a34a; color:white;}
+
+/* PANEL */
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+}
+.attempted{ background:#f59e0b !important; }
+
+/* TIMER */
+.timer{ color:#facc15; font-size:18px; }
+
+/* MOBILE */
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">SSC CGL MOCK TEST (Sentence Improvement) </div>
+
+<div style="text-align:center;">
+⏱ Time Left: <span id="timer" class="timer">15:00</span>
+</div>
+
+<div class="main">
+
+<div class="left">
+<div class="card">
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button class="primary" onclick="nextQ()">Save & Next</button>
+<button class="danger" onclick="clearAns()">Clear</button>
+<button class="submit" onclick="submitQuiz()">Submit</button>
+
+<div id="result"></div>
+</div>
+</div>
+
+<div class="right">
+<div class="card" id="panel"></div>
+</div>
+
+</div>
+
+<!-- SOUND -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+{
+q:"He replied mine letter after a month.",
+opt:["replied to mine letter","replied to my letter","No substitution required","relied my letter"],
+ans:"replied to my letter"
+},
+
+{
+q:"His fine voice has never heard in this hall again.",
+opt:["will never be heard","never be heard","will never hear","No substitution required"],
+ans:"will never be heard"
+},
+
+{
+q:"It is time we should have done something useful.",
+opt:["would do","have done","No substitution required","did"],
+ans:"did"
+},
+
+{
+q:"He is determined in expanding his business.",
+opt:["determined to expand","determined at expansion","No substitution required","determining for expanding"],
+ans:"determined to expand"
+},
+
+{
+q:"It is time for the children to go to bed.",
+opt:["for going in bed","to being in bed","should be in bed","No substitution required"],
+ans:"No substitution required"
+},
+
+{
+q:"What kind of the book do you want?",
+opt:["kind of the books","kind of book","kinds of a book","No substitution required"],
+ans:"kind of book"
+},
+
+{
+q:"Please hear to what I am saying.",
+opt:["listen me when","listen to what","be hearing when","No substitution required"],
+ans:"listen to what"
+},
+
+{
+q:"The river overflew it’s banks in the monsoon.",
+opt:["overflowed its banks","No substitution required","overflows it’s banks","overflew its bank"],
+ans:"overflowed its banks"
+},
+
+{
+q:"He went to foreign for higher education.",
+opt:["No substitution required","has gone to foreign","went to abroad","went abroad"],
+ans:"went abroad"
+},
+
+{
+q:"I enjoy to watch a good detective movie.",
+opt:["watching","watched","No substitution required","watch"],
+ans:"watching"
+},
+
+{
+q:"I couldn’t got some sleep because the people in the next room were talking very loudly.",
+opt:["couldn’t get some sleep","couldn’t get any sleep","couldn’t got any sleep","No substitution required"],
+ans:"couldn’t get any sleep"
+},
+
+{
+q:"The authorities are looked on the matter.",
+opt:["No substitution required","are looked into the matter","are looking into the matter","are looking on the matter"],
+ans:"are looking into the matter"
+},
+
+{
+q:"The tree was uprooted by the storm last evening, isn’t it?",
+opt:["didn’t it","wasn’t it","was it","No substitution required"],
+ans:"wasn’t it"
+},
+
+{
+q:"This is place where krishna was born.",
+opt:["No substitution required","This is the place","This is a place","This be the place"],
+ans:"This is the place"
+},
+
+{
+q:"No sooner did it begin to rain that all the guests ran inside.",
+opt:["No substitution required","so that all the guests","than all the guests","when all the guests"],
+ans:"than all the guests"
+},
+
+{
+q:"Tomatoes sown around July in the southern states are harvested in October.",
+opt:["Tomatoes sow around July","Tomatoes sowing around July","Tomatoes sown under July","No substitution required"],
+ans:"No substitution required"
+},
+
+{
+q:"When we arrived at Jhansi station, we are keeping our luggages in the cloak room.",
+opt:["are keeping our luggage","kept our luggages","kept our luggage","No substitution required"],
+ans:"kept our luggage"
+},
+
+{
+q:"The mother is slept while the child was playing.",
+opt:["is asleep","was slept","No substitution required","was asleep"],
+ans:"is asleep"
+},
+ 
+
+{
+q:"Even if he is a honest man, he has been accused of theft.",
+opt:["Although he is an honest an honest man","No substitution required","Even though he a honest man","Since he is an honest man"],
+ans:"Although he is an honest an honest man"
+},
+
+{
+q:"She availed of the big discounts at the sale.",
+opt:["No substitution required","She availed for a","She availed on the","She availed himself of the"],
+ans:"No substitution required"
+},
+
+{
+q:"If I would have a degree from the university, I would get a good job.",
+opt:["When I will have a degree","If I had had a degree","No substitution required","If I had a degree"],
+ans:"If I had a degree"
+},
+
+{
+q:"Neither the directors not the Chairman were available to interrogation.",
+opt:["were available for","were available by","was available for","No substitution required"],
+ans:"was available for"
+},
+
+{
+q:"He had barely spoken the words when he realised his mistake.",
+opt:["barely speak the words that","No substitution required","barely spoken the words than","barely spoke the words when"],
+ans:"No substitution required"
+},
+
+{
+q:"The cashier admitted that he was make a mistake.",
+opt:["No substitution required","had done a mistake","had made a mistake","would make a mistake"],
+ans:"had made a mistake"
+},
+
+{
+q:"The staff member could not show off that day to the office as his ward was ill.",
+opt:["No substitution","cannot show off","cannot show up","could not show up"],
+ans:"could not show up"
+},
+
+{
+q:"The volcano erupted and released hot gases.",
+opt:["interrupted","No substitution required","broke open","ruptured"],
+ans:"No substitution required"
+},
+
+{
+q:"He appealed for the court to change its decision.",
+opt:["No substitution","appealed for the court","appealed the court","appealed to the court"],
+ans:"appealed to the court"
+},
+
+{
+q:"Some children surprisingly take for their grandparents in appearance.",
+opt:["take up","take in","No substitution","take after"],
+ans:"take after"
+},
+
+{
+q:"It was getting difficult for him to bear with his partner’s behaviour.",
+opt:["to bank on","to bear out","No substitution","to bail out"],
+ans:"No substitution"
+},
+
+{
+q:"Having turned up on the proposal, I felt disappointed over the entire issue.",
+opt:["turning up","No substitution","turned down","turning down"],
+ans:"turned down"
+},
+
+{
+q:"A law cannot be enforced until the President gives his assent to it.",
+opt:["unless the President","No substitution required","however the President","if the President"],
+ans:"No substitution required"
+},
+
+{
+q:"On one occasion he persuaded me to accompany him on a shooting expedition he was planning.",
+opt:["has planned","had planned","planned","No improvement"],
+ans:"had planned"
+},
+
+{
+q:"We have no less than a thousand students in our College.",
+opt:["not less","no less","no fewer","No improvement"],
+ans:"No improvement"
+},
+
+{
+q:"When she regained consciousness she was stretched in the ditch out, soaked to the skin.",
+opt:["out in the ditch stretched","on the ditch outstretched","outstretched in the ditch","No improvement"],
+ans:"outstretched in the ditch"
+},
+
+{
+q:"Too little is known by this time about possible side effects of the drug.",
+opt:["presently","In the end","before hand","No improvement"],
+ans:"presently"
+},
+
+{
+q:"If you want to save money you must get rid of Shopping.",
+opt:["cut down on","Get on with","Put up with","No improvement"],
+ans:"cut down on"
+},
+
+{
+q:"The loud and incessant chatter worries your father who is trying to concentrate.",
+opt:["aggravates","annoys","irritates","No improvement"],
+ans:"irritates"
+},
+
+{
+q:"Not only they went to see a film, but also had dinner out.",
+opt:["Not only did they go","They didn’t go not only","They hot only went","No Improvement"],
+ans:"Not only did they go"
+}
+
+
+
+];
+
+
+
+let current=0,answers={},time=900,interval,submitted=false;
+
+function playSound(id){ document.getElementById(id).play(); }
+
+function loadQ(){
+let q=questions[current];
+document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+let optDiv=document.getElementById("options");
+optDiv.innerHTML="";
+
+q.opt.forEach(o=>{
+let d=document.createElement("div");
+d.className="option";
+d.innerText=o;
+
+if(answers[current]==o) d.classList.add("selected");
+
+d.onclick=()=>{
+if(submitted) return;
+playSound("clickSound");
+answers[current]=o;
+document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+d.classList.add("selected");
+document.getElementById("btn"+current).classList.add("attempted");
+}
+optDiv.appendChild(d);
+});
+
+if(submitted) review();
+}
+
+function review(){
+let q=questions[current];
+
+document.querySelectorAll(".option").forEach(opt=>{
+opt.classList.remove("selected");
+
+if(opt.innerText===q.ans){
+opt.classList.add("correct");
+}
+
+if(answers[current] && answers[current]!==q.ans && opt.innerText===answers[current]){
+opt.classList.add("wrong");
+}
+});
+}
+
+function createPanel(){
+let p=document.getElementById("panel");
+questions.forEach((_,i)=>{
+let b=document.createElement("button");
+b.innerText=i+1;
+b.className="qbtn";
+b.id="btn"+i;
+b.onclick=()=>{current=i;loadQ();}
+p.appendChild(b);
+});
+}
+
+function nextQ(){ 
+  if(current < questions.length - 1){
+    current++;
+    loadQ();
+  } else {
+    submitQuiz(); // last question pe auto submit (optional but best)
+  }
+}
+function clearAns(){ if(!submitted){ delete answers[current]; loadQ(); } }
+
+function submitQuiz(){
+submitted=true;
+playSound("submitSound");
+clearInterval(interval);
+
+let c=0,w=0;
+questions.forEach((q,i)=>{
+if(!answers[i]) return;
+if(answers[i]==q.ans) c++; else w++;
+});
+
+let score=c-(w*0.25);
+let percent=(score/questions.length)*100;
+/* percentile fake realistic */
+let percentile=Math.min(99,Math.floor(percent+Math.random()*10));
+
+let rank="Beginner";
+if(percent>=80) rank="Topper 🏆";
+else if(percent>=60) rank="Advanced";
+else if(percent>=40) rank="Average";
+
+document.getElementById("result").innerHTML=
+`<h3>Score: ${score}</h3>
+<p>Correct: ${c} | Wrong: ${w}</p>
+<p>Percent: ${percent.toFixed(2)}%</p>
+<p>Percentile: ${percentile}</p>
+<h3>Rank: ${rank}</h3>`;
+
+loadQ();
+}
+
+function timerRun(){
+interval=setInterval(()=>{
+time--;
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("timer").innerText=`${m}:${s<10?"0":""+s}`;
+if(time<=0) submitQuiz();
+},1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+
+</body>
+</html>

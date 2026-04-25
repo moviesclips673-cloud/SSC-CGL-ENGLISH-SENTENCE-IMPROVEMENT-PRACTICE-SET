@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL Pro Mock Test</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+
+/* LAYOUT */
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+}
+
+/* OPTIONS */
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+/* BUTTONS */
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.primary{ background:#2563eb; color:white;}
+.danger{ background:#dc2626; color:white;}
+.submit{ background:#16a34a; color:white;}
+
+/* PANEL */
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+}
+.attempted{ background:#f59e0b !important; }
+
+/* TIMER */
+.timer{ color:#facc15; font-size:18px; }
+
+/* MOBILE */
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">SSC CGL MOCK TEST (Sentence Improvement) </div>
+
+<div style="text-align:center;">
+⏱ Time Left: <span id="timer" class="timer">15:00</span>
+</div>
+
+<div class="main">
+
+<div class="left">
+<div class="card">
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button class="primary" onclick="nextQ()">Save & Next</button>
+<button class="danger" onclick="clearAns()">Clear</button>
+<button class="submit" onclick="submitQuiz()">Submit</button>
+
+<div id="result"></div>
+</div>
+</div>
+
+<div class="right">
+<div class="card" id="panel"></div>
+</div>
+
+</div>
+
+<!-- SOUND -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+{
+q:"You must be quite good acquainted with the terrain in this jungle.",
+opt:["No substitution","well acquainted","better acquaints","best acquaint"],
+ans:"well acquainted"
+},
+
+{
+q:"Sonali as well as her brother is performing at the show tonight.",
+opt:["No improvement required","were performing","are performing","have performance"],
+ans:"No improvement required"
+},
+
+{
+q:"Practising math sums in so many periods over time is better than in long periods at a time, for effective learning.",
+opt:["No substitution","much","short","too much"],
+ans:"short"
+},
+
+{
+q:"Her coach allowed she swimming in deep water.",
+opt:["her swimming","No substitution","she to swim","her to swim"],
+ans:"her to swim"
+},
+
+{
+q:"Whoever performs exceptionally well he will be promoted immediately.",
+opt:["will be","he should be","No improvement required","he would be"],
+ans:"will be"
+},
+
+{
+q:"I like Rahane’s style of batting more than Kohli.",
+opt:["more from Kohli","No substitution required","more from Kohli’s","more than Kohli’s"],
+ans:"more than Kohli’s"
+},
+
+{
+q:"You might spot a tiger in the Sariska reserve if you would be lucky.",
+opt:["if you are","No improvement required","if it was","then you are"],
+ans:"if you are"
+},
+
+{
+q:"Does this plant be kept indoors?",
+opt:["No substitution","Do","Did","Can"],
+ans:"Can"
+},
+
+{
+q:"By withhold the officer’s promotion, the department caused her a great deal of frustration.",
+opt:["No substitution","To withholding","By withholding","In withhold"],
+ans:"By withholding"
+},
+
+{
+q:"Children should not be given food that contains additives, preservatives, or nothing with chemicals.",
+opt:["No substitution required","anything without chemicals","nothing chemical","anything with chemicals"],
+ans:"anything with chemicals"
+},
+
+{
+q:"The cyclone have worsen the situation in Mumbai.",
+opt:["has worsened","have worsened","No substitution required","has worsening"],
+ans:"has worsened"
+},
+
+{
+q:"Very little people seem to realise the value of savings.",
+opt:["Very much people","Very few people","Very many people","No substitution required"],
+ans:"Very few people"
+},
+
+{
+q:"Footballers run from one corner of the field to other.",
+opt:["to another","through others","on the other","No improvement required"],
+ans:"to another"
+},
+
+{
+q:"Several interesting articles were share by the group of academics.",
+opt:["No substitution","are share to","were shared by","were sharing"],
+ans:"were shared by"
+},
+
+{
+q:"Being a hot and busy day, I felt tired and decided to retire early.",
+opt:["As it be a hot","No substitution","It being a hot","It was being a hot"],
+ans:"It being a hot"
+},
+
+{
+q:"It is heartening seen that everyone is observing the regulations strictly.",
+opt:["No substitution","to see that everyone is observing","to see that everyone will observe","seeing that everyone are observing"],
+ans:"to see that everyone is observing"
+},
+
+{
+q:"But somewhat over-ambitious, he is a hardworking employee.",
+opt:["Unless somewhat","If somehow","No substitution","Though somewhat"],
+ans:"Though somewhat"
+},
+
+{
+q:"Neither Rama nor Veena have replied to the email I sent yesterday.",
+opt:["No substitution","had reply","has replied","have reply"],
+ans:"has replied"
+},
+
+{
+q:"Kenny asked Sue if she had any idea where his mobile was.",
+opt:["if whether she has any ideas","No substitution","if she have some idea","she has any idea about"],
+ans:"No substitution"
+},
+
+{
+q:"Wait at this billing counter unless I have bring some items I still need to get.",
+opt:["until I bring","unless I have brought","No substitution","until and unless I have bring"],
+ans:"until I bring"
+}
+
+];
+
+
+
+let current=0,answers={},time=900,interval,submitted=false;
+
+function playSound(id){ document.getElementById(id).play(); }
+
+function loadQ(){
+let q=questions[current];
+document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+let optDiv=document.getElementById("options");
+optDiv.innerHTML="";
+
+q.opt.forEach(o=>{
+let d=document.createElement("div");
+d.className="option";
+d.innerText=o;
+
+if(answers[current]==o) d.classList.add("selected");
+
+d.onclick=()=>{
+if(submitted) return;
+playSound("clickSound");
+answers[current]=o;
+document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+d.classList.add("selected");
+document.getElementById("btn"+current).classList.add("attempted");
+}
+optDiv.appendChild(d);
+});
+
+if(submitted) review();
+}
+
+function review(){
+let q=questions[current];
+
+document.querySelectorAll(".option").forEach(opt=>{
+opt.classList.remove("selected");
+
+if(opt.innerText===q.ans){
+opt.classList.add("correct");
+}
+
+if(answers[current] && answers[current]!==q.ans && opt.innerText===answers[current]){
+opt.classList.add("wrong");
+}
+});
+}
+
+function createPanel(){
+let p=document.getElementById("panel");
+questions.forEach((_,i)=>{
+let b=document.createElement("button");
+b.innerText=i+1;
+b.className="qbtn";
+b.id="btn"+i;
+b.onclick=()=>{current=i;loadQ();}
+p.appendChild(b);
+});
+}
+
+function nextQ(){ 
+  if(current < questions.length - 1){
+    current++;
+    loadQ();
+  } else {
+    submitQuiz(); // last question pe auto submit (optional but best)
+  }
+}
+function clearAns(){ if(!submitted){ delete answers[current]; loadQ(); } }
+
+function submitQuiz(){
+submitted=true;
+playSound("submitSound");
+clearInterval(interval);
+
+let c=0,w=0;
+questions.forEach((q,i)=>{
+if(!answers[i]) return;
+if(answers[i]==q.ans) c++; else w++;
+});
+
+let score=c-(w*0.25);
+let percent=(score/questions.length)*100;
+/* percentile fake realistic */
+let percentile=Math.min(99,Math.floor(percent+Math.random()*10));
+
+let rank="Beginner";
+if(percent>=80) rank="Topper 🏆";
+else if(percent>=60) rank="Advanced";
+else if(percent>=40) rank="Average";
+
+document.getElementById("result").innerHTML=
+`<h3>Score: ${score}</h3>
+<p>Correct: ${c} | Wrong: ${w}</p>
+<p>Percent: ${percent.toFixed(2)}%</p>
+<p>Percentile: ${percentile}</p>
+<h3>Rank: ${rank}</h3>`;
+
+loadQ();
+}
+
+function timerRun(){
+interval=setInterval(()=>{
+time--;
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("timer").innerText=`${m}:${s<10?"0":""+s}`;
+if(time<=0) submitQuiz();
+},1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+
+</body>
+</html>

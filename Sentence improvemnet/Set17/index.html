@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL Pro Mock Test</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+
+/* LAYOUT */
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+}
+
+/* OPTIONS */
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+/* BUTTONS */
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.primary{ background:#2563eb; color:white;}
+.danger{ background:#dc2626; color:white;}
+.submit{ background:#16a34a; color:white;}
+
+/* PANEL */
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+}
+.attempted{ background:#f59e0b !important; }
+
+/* TIMER */
+.timer{ color:#facc15; font-size:18px; }
+
+/* MOBILE */
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">SSC CGL MOCK TEST (Sentence Improvement) </div>
+
+<div style="text-align:center;">
+⏱ Time Left: <span id="timer" class="timer">15:00</span>
+</div>
+
+<div class="main">
+
+<div class="left">
+<div class="card">
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button class="primary" onclick="nextQ()">Save & Next</button>
+<button class="danger" onclick="clearAns()">Clear</button>
+<button class="submit" onclick="submitQuiz()">Submit</button>
+
+<div id="result"></div>
+</div>
+</div>
+
+<div class="right">
+<div class="card" id="panel"></div>
+</div>
+
+</div>
+
+<!-- SOUND -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+{
+q:"Considerate the traffic, it is better to leave for the airport an hour early.",
+opt:["While considering","Consideration of","Considering","No correction required"],
+ans:"Considering"
+},
+
+{
+q:"He is a good leader, knowing that to motivate his employees to achieve.",
+opt:["that known when","who knows how","which knows how","No correction required"],
+ans:"who knows how"
+},
+
+{
+q:"Play being recognised as an important factor in improving mental and physical health of children.",
+opt:["Recognising of play being","No substitution required","Play is recognised","Play is recognising"],
+ans:"Play is recognised"
+},
+
+{
+q:"Put this plant nearby a window so that it gets enough light.",
+opt:["next to","near to","near of","No Substitution"],
+ans:"next to"
+},
+
+{
+q:"An educated lady makes a better mother than an uneducated lady.",
+opt:["make a better mother","is making a better mother","makes a best mother","No substitution required"],
+ans:"No substitution required"
+},
+
+{
+q:"What will you do in case of not being selected for this job?",
+opt:["No substitution required","being not selection","not having selected","not to be selected"],
+ans:"not being selected"
+},
+
+{
+q:"If you will buy one shirt, you will get another one free.",
+opt:["No substitution required","you would buy","you buy","you have bought"],
+ans:"you buy"
+},
+
+{
+q:"The state authorities seemed rather callous regarding the movement of workers during the Covid-19 lockdown.",
+opt:["as regards to the workers movement during","No substitution required","regarding movement in workers along","as regarding the moving of workers during"],
+ans:"No substitution required"
+},
+
+{
+q:"Please send me informations with regard of my insurance policy that I took from your company.",
+opt:["informations with a regard to","information regarding","no substitution required","information in the regard of"],
+ans:"information regarding"
+},
+
+{
+q:"He is wanting to give Rahul a guitar on his birthday.",
+opt:["He wants to giving","He wants to give","no substitution required","He want to give"],
+ans:"He wants to give"
+},
+
+{
+q:"Corona virus has not yet reached some parts in world.",
+opt:["some parts of the world","no substitution required","some world parts","some part of the world"],
+ans:"some parts of the world"
+},
+
+{
+q:"The children here are encouraging to have examined all the aspects before forming an opinion on any matter.",
+opt:["are encouraged to examine","no substitution required","are encouraging to examine","are encouraged to have examining"],
+ans:"are encouraged to examine"
+},
+
+{
+q:"The committee worked up the matter for two hours but could not reach any consensus.",
+opt:["worked for","talked over","no substitution required","came around"],
+ans:"talked over"
+},
+
+{
+q:"Being seen the film once he doesn’t want to see it again.",
+opt:["if seeing a film","Having seen the film","Because seeing the film","No substitution required"],
+ans:"Having seen the film"
+},
+
+{
+q:"To keeping the photo in front in her, Jia drew the picture.",
+opt:["Keeping","No substitution required","To have kept","Being kept"],
+ans:"Keeping"
+},
+
+{
+q:"The pilot along with his crew have gone on vacation for a month.",
+opt:["No substitution required","has gone on","have gone to","were gone to"],
+ans:"has gone on"
+},
+
+{
+q:"Since 10 o’clock in the morning he worked on this design.",
+opt:["he was working","he had worked","he has been working","No substitution"],
+ans:"he has been working"
+},
+
+{
+q:"Our microwave oven is out of order and repairing is needed for it.",
+opt:["need to be repairing","needs to be repaired","No substitution required","needing that it be repaired"],
+ans:"needs to be repaired"
+},
+
+{
+q:"Nobody should expect to become successful without hard work.",
+opt:["should expecting to become","should be expect becoming","should expect to becoming","No substitution required"],
+ans:"No substitution required"
+},
+
+{
+q:"In spite of a steep hike in the prices of crude oil, the government did not rise the price of fuel.",
+opt:["is not rising","did not raise","No substitution required","has not risen"],
+ans:"did not raise"
+},
+
+ 
+
+{
+q:"She could not attend my brother’s marriage in spite of her illness.",
+opt:["insisted of","but for","No substitution required","because of"],
+ans:"No substitution required"
+},
+
+{
+q:"The inmates of the house have slept when the thief entered.",
+opt:["No substitution required","were sleeping","are sleeping","have been sleeping"],
+ans:"were sleeping"
+},
+
+{
+q:"If the police hasn’t stopped us, we would have reached home by now.",
+opt:["No substitution required","hadn’t stopped us we will reach","hasn’t stopped us we would reach","hadn’t stopped us we would have reached"],
+ans:"hadn’t stopped us we would have reached"
+},
+
+{
+q:"Unless she doesn’t study French carefully, she cannot get the highest marks in the class.",
+opt:["No substitution required","Unless she is not studying","if she studies","Unless she studies"],
+ans:"Unless she studies"
+},
+
+{
+q:"I had not only helped her by giving hints but also with providing him links.",
+opt:["helped not only to her by","helped her not only by","not only helped her","No improvement"],
+ans:"not only helped her"
+},
+
+{
+q:"___ finished our lunch half an hour ago.",
+opt:["finished","will have finished","had finished","No improvement"],
+ans:"finished"
+},
+
+{
+q:"I wish I was a superman.",
+opt:["am","have been","were","No improvement"],
+ans:"were"
+},
+
+{
+q:"The people of Japan are wiser than America.",
+opt:["wiser than that of America","wiser than those of America","wiser to that of America","No improvement"],
+ans:"wiser than those of America"
+},
+
+{
+q:"Neha was too clever to see through Rohan’s tricks.",
+opt:["see at Rohan’s tricks","see into Rohan’s tricks","see Rohan’s tricks","No improvement"],
+ans:"No improvement"
+},
+
+{
+q:"No sooner I saw the lizard than I ran away.",
+opt:["As soon as I saw","No sooner I had seen","No sooner did I see","No improvement"],
+ans:"No sooner did I see"
+},
+
+{
+q:"If the screen was any brighter, it would have been easier to read from the tablet.",
+opt:["was bright enough","was more brighter","had been brighter","No improvement"],
+ans:"had been brighter"
+},
+
+{
+q:"He has been working off and on for several years on this theory.",
+opt:["regularly","on or off","on and off","No improvement"],
+ans:"on and off"
+},
+
+{
+q:"Taj Mahal is a worth seeing monument in Agra.",
+opt:["a monument to see its worth","a monument worth seeing","one of worth seeing monuments","No improvement"],
+ans:"a monument worth seeing"
+},
+
+{
+q:"I am always wondered what it would be like to be inside a chocolate factory.",
+opt:["have always wonder","have always wondering","have always wondered","No improvement"],
+ans:"have always wondered"
+},
+
+{
+q:"They loaded their ships with spices and silks and returns with the summer monsoon.",
+opt:["returned","return","returning","No improvement"],
+ans:"returned"
+},
+
+{
+q:"I had a few eggs in the fridge, so we needed to go to the market to buy them.",
+opt:["a little","few","little","No improvement"],
+ans:"No improvement"
+},
+
+{
+q:"She is the best and wisest girl in the class.",
+opt:["best and wisest","a best and a wisest","the best and the wisest","No improvement"],
+ans:"No improvement"
+},
+
+{
+q:"The Chairman appointed her as a secretary as she is efficient.",
+opt:["a secretary","as secretary","secretary","No improvement"],
+ans:"secretary"
+},
+
+{
+q:"Having had in the USA Embassy for a long time, Mr. Gupta has met many prominent personalities.",
+opt:["He has been","Having been","Had he been","No improvement"],
+ans:"Having been"
+},
+
+{
+q:"The guest stood quietly for few moments.",
+opt:["a few moments","the few moments","few time","No improvement"],
+ans:"a few moments"
+}
+
+];
+
+
+
+let current=0,answers={},time=900,interval,submitted=false;
+
+function playSound(id){ document.getElementById(id).play(); }
+
+function loadQ(){
+let q=questions[current];
+document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+let optDiv=document.getElementById("options");
+optDiv.innerHTML="";
+
+q.opt.forEach(o=>{
+let d=document.createElement("div");
+d.className="option";
+d.innerText=o;
+
+if(answers[current]==o) d.classList.add("selected");
+
+d.onclick=()=>{
+if(submitted) return;
+playSound("clickSound");
+answers[current]=o;
+document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+d.classList.add("selected");
+document.getElementById("btn"+current).classList.add("attempted");
+}
+optDiv.appendChild(d);
+});
+
+if(submitted) review();
+}
+
+function review(){
+let q=questions[current];
+
+document.querySelectorAll(".option").forEach(opt=>{
+opt.classList.remove("selected");
+
+if(opt.innerText===q.ans){
+opt.classList.add("correct");
+}
+
+if(answers[current] && answers[current]!==q.ans && opt.innerText===answers[current]){
+opt.classList.add("wrong");
+}
+});
+}
+
+function createPanel(){
+let p=document.getElementById("panel");
+questions.forEach((_,i)=>{
+let b=document.createElement("button");
+b.innerText=i+1;
+b.className="qbtn";
+b.id="btn"+i;
+b.onclick=()=>{current=i;loadQ();}
+p.appendChild(b);
+});
+}
+
+function nextQ(){ 
+  if(current < questions.length - 1){
+    current++;
+    loadQ();
+  } else {
+    submitQuiz(); // last question pe auto submit (optional but best)
+  }
+}
+function clearAns(){ if(!submitted){ delete answers[current]; loadQ(); } }
+
+function submitQuiz(){
+submitted=true;
+playSound("submitSound");
+clearInterval(interval);
+
+let c=0,w=0;
+questions.forEach((q,i)=>{
+if(!answers[i]) return;
+if(answers[i]==q.ans) c++; else w++;
+});
+
+let score=c-(w*0.25);
+let percent=(score/questions.length)*100;
+/* percentile fake realistic */
+let percentile=Math.min(99,Math.floor(percent+Math.random()*10));
+
+let rank="Beginner";
+if(percent>=80) rank="Topper 🏆";
+else if(percent>=60) rank="Advanced";
+else if(percent>=40) rank="Average";
+
+document.getElementById("result").innerHTML=
+`<h3>Score: ${score}</h3>
+<p>Correct: ${c} | Wrong: ${w}</p>
+<p>Percent: ${percent.toFixed(2)}%</p>
+<p>Percentile: ${percentile}</p>
+<h3>Rank: ${rank}</h3>`;
+
+loadQ();
+}
+
+function timerRun(){
+interval=setInterval(()=>{
+time--;
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("timer").innerText=`${m}:${s<10?"0":""+s}`;
+if(time<=0) submitQuiz();
+},1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+
+</body>
+</html>

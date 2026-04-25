@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL Pro Mock Test</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+
+/* LAYOUT */
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+}
+
+/* OPTIONS */
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+/* BUTTONS */
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.primary{ background:#2563eb; color:white;}
+.danger{ background:#dc2626; color:white;}
+.submit{ background:#16a34a; color:white;}
+
+/* PANEL */
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+}
+.attempted{ background:#f59e0b !important; }
+
+/* TIMER */
+.timer{ color:#facc15; font-size:18px; }
+
+/* MOBILE */
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">SSC CGL MOCK TEST (Sentence Improvement) </div>
+
+<div style="text-align:center;">
+⏱ Time Left: <span id="timer" class="timer">15:00</span>
+</div>
+
+<div class="main">
+
+<div class="left">
+<div class="card">
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button class="primary" onclick="nextQ()">Save & Next</button>
+<button class="danger" onclick="clearAns()">Clear</button>
+<button class="submit" onclick="submitQuiz()">Submit</button>
+
+<div id="result"></div>
+</div>
+</div>
+
+<div class="right">
+<div class="card" id="panel"></div>
+</div>
+
+</div>
+
+<!-- SOUND -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+{
+q:"They wanted to go shopping, but the mall was closed.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Compound"
+},
+
+{
+q:"Because she studied hard, she passed the exam with flying colors.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Complex"
+},
+
+{
+q:"If you want to succeed in life, you must work hard.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Complex"
+},
+
+{
+q:"She opened the window and looked outside.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Simple"
+},
+
+{
+q:"Although she was tired after working all day, she decided to attend the evening class, and she even stayed late to complete her assignment.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Compound-Complex"
+},
+
+{
+q:"The teacher explained the new concept in detail, but many students still struggled to understand it.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Compound"
+},
+
+{
+q:"He left early because he had an appointment with the doctor.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Complex"
+},
+
+{
+q:"The train was late, so we missed the beginning of the concert.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Compound"
+},
+
+{
+q:"We visited the museum, and we took several photographs.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Compound"
+},
+
+{
+q:"The little boy was crying loudly, and his mother tried to comfort him while his father went to buy some ice cream.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Compound-Complex"
+},
+
+{
+q:"The players were exhausted after the match, but they celebrated their victory enthusiastically because it was their final game of the season.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Compound-Complex"
+},
+
+{
+q:"The students were waiting patiently outside the classroom.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Simple"
+},
+
+{
+q:"We can go for a walk, or we can stay home and watch TV.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Compound"
+},
+
+{
+q:"I couldn’t hear what he said because the noise was too loud.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Complex"
+},
+
+{
+q:"She couldn’t attend the party because she was unwell, but she sent a gift to her friend.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Compound-Complex"
+},
+
+{
+q:"Since the weather was pleasant, the children played outside until it was dark.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Complex"
+},
+
+{
+q:"We planned a picnic; nevertheless, the weather ruined our plans.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Compound"
+},
+
+{
+q:"The baby looked up and smiled at her mother.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Simple"
+},
+
+{
+q:"He reads novels at night, and she prefers to watch movies before going to bed.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Compound"
+},
+
+{
+q:"The old man sat quietly on the bench in the park.\n(a) Simple \n(b) Compound \n(c) Complex \n(d) Compound-Complex",
+opt:["Simple","Compound","Complex","Compound-Complex"],
+ans:"Simple"
+}
+
+];
+
+
+
+let current=0,answers={},time=900,interval,submitted=false;
+
+function playSound(id){ document.getElementById(id).play(); }
+
+function loadQ(){
+let q=questions[current];
+document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+let optDiv=document.getElementById("options");
+optDiv.innerHTML="";
+
+q.opt.forEach(o=>{
+let d=document.createElement("div");
+d.className="option";
+d.innerText=o;
+
+if(answers[current]==o) d.classList.add("selected");
+
+d.onclick=()=>{
+if(submitted) return;
+playSound("clickSound");
+answers[current]=o;
+document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+d.classList.add("selected");
+document.getElementById("btn"+current).classList.add("attempted");
+}
+optDiv.appendChild(d);
+});
+
+if(submitted) review();
+}
+
+function review(){
+let q=questions[current];
+
+document.querySelectorAll(".option").forEach(opt=>{
+opt.classList.remove("selected");
+
+if(opt.innerText===q.ans){
+opt.classList.add("correct");
+}
+
+if(answers[current] && answers[current]!==q.ans && opt.innerText===answers[current]){
+opt.classList.add("wrong");
+}
+});
+}
+
+function createPanel(){
+let p=document.getElementById("panel");
+questions.forEach((_,i)=>{
+let b=document.createElement("button");
+b.innerText=i+1;
+b.className="qbtn";
+b.id="btn"+i;
+b.onclick=()=>{current=i;loadQ();}
+p.appendChild(b);
+});
+}
+
+function nextQ(){ 
+  if(current < questions.length - 1){
+    current++;
+    loadQ();
+  } else {
+    submitQuiz(); // last question pe auto submit (optional but best)
+  }
+}
+function clearAns(){ if(!submitted){ delete answers[current]; loadQ(); } }
+
+function submitQuiz(){
+submitted=true;
+playSound("submitSound");
+clearInterval(interval);
+
+let c=0,w=0;
+questions.forEach((q,i)=>{
+if(!answers[i]) return;
+if(answers[i]==q.ans) c++; else w++;
+});
+
+let score=c-(w*0.25);
+let percent=(score/questions.length)*100;
+/* percentile fake realistic */
+let percentile=Math.min(99,Math.floor(percent+Math.random()*10));
+
+let rank="Beginner";
+if(percent>=80) rank="Topper 🏆";
+else if(percent>=60) rank="Advanced";
+else if(percent>=40) rank="Average";
+
+document.getElementById("result").innerHTML=
+`<h3>Score: ${score}</h3>
+<p>Correct: ${c} | Wrong: ${w}</p>
+<p>Percent: ${percent.toFixed(2)}%</p>
+<p>Percentile: ${percentile}</p>
+<h3>Rank: ${rank}</h3>`;
+
+loadQ();
+}
+
+function timerRun(){
+interval=setInterval(()=>{
+time--;
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("timer").innerText=`${m}:${s<10?"0":""+s}`;
+if(time<=0) submitQuiz();
+},1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+
+</body>
+</html>

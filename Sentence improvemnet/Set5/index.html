@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL Pro Mock Test</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+
+/* LAYOUT */
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+}
+
+/* OPTIONS */
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+/* BUTTONS */
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.primary{ background:#2563eb; color:white;}
+.danger{ background:#dc2626; color:white;}
+.submit{ background:#16a34a; color:white;}
+
+/* PANEL */
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+}
+.attempted{ background:#f59e0b !important; }
+
+/* TIMER */
+.timer{ color:#facc15; font-size:18px; }
+
+/* MOBILE */
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">SSC CGL MOCK TEST (Sentence Improvement) </div>
+
+<div style="text-align:center;">
+⏱ Time Left: <span id="timer" class="timer">15:00</span>
+</div>
+
+<div class="main">
+
+<div class="left">
+<div class="card">
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button class="primary" onclick="nextQ()">Save & Next</button>
+<button class="danger" onclick="clearAns()">Clear</button>
+<button class="submit" onclick="submitQuiz()">Submit</button>
+
+<div id="result"></div>
+</div>
+</div>
+
+<div class="right">
+<div class="card" id="panel"></div>
+</div>
+
+</div>
+
+<!-- SOUND -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+{
+q:"It is time for the children to go to bed.",
+opt:["for going in bed","to being in bed","should be in bed","No substitution"],
+ans:"should be in bed"
+},
+
+{
+q:"The river overflew it’s banks in the monsoon.",
+opt:["overflowed its banks","No substitution","overflows it’s banks","overflew its bank"],
+ans:"overflowed its banks"
+},
+
+{
+q:"He went to foreign for higher education.",
+opt:["No substitution","has gone to foreign","went to abroad","went abroad"],
+ans:"went abroad"
+},
+
+{
+q:"I enjoy to watch a good detective movie.",
+opt:["watching","watched","No substitution","watch"],
+ans:"watching"
+},
+
+{
+q:"I made them cleaning the room thoroughly.",
+opt:["I made them clean","No substitution required","I make them cleansing","I made them to clean"],
+ans:"I made them clean"
+},
+
+{
+q:"When the PMC Bank failed, many people's lives were ruining.",
+opt:["No substitution required","were ruined","was ruined","have ruined"],
+ans:"were ruined"
+},
+
+{
+q:"Even if he is an honest man, he has been accused of theft.",
+opt:["Although he is an honest man","No substitution","Even though he is a honest man","Since he is an honest man"],
+ans:"Although he is an honest man"
+},
+
+{
+q:"She availed of the big discounts at the sale.",
+opt:["No substitution","She availed for a","She availed on the","She availed herself of the"],
+ans:"She availed herself of the"
+},
+
+{
+q:"If I would have a degree from the university, I would get a good job.",
+opt:["When I will have a degree","If I had had a degree","No substitution","If I had a degree"],
+ans:"If I had a degree"
+},
+
+{
+q:"It would be wise to accept the company's offer lest you should regret later.",
+opt:["lest you shall not regret","No substitution","lest you would regret","lest you should not regret"],
+ans:"No substitution"
+},
+
+{
+q:"Raman's discovery, made during the voyaging over the Mediterranean sea, that water molecules could scatter light just like air molecules, was very radical in those days.",
+opt:["during the voyage above","No improvement","while an voyage across","during a voyage across"],
+ans:"during a voyage across"
+},
+
+{
+q:"The World Health Organisation warned the Government that even many people were likely to die of epidemics than of the tsunami.",
+opt:["that so many people are likely","No improvement","that even most people were going to be likely","that more people were likely"],
+ans:"that more people were likely"
+},
+
+{
+q:"I tried to contact my dentist but her cell phone appeared to have been switched off.",
+opt:["No improvement","appears to had been","appeared to been","appear to be"],
+ans:"No improvement"
+},
+
+{
+q:"Be polite and courteous will greatly improve your chances of making friends at your new office.",
+opt:["By being polite and courteous","For being polite and courteous","No improvement","Being polite and courteous"],
+ans:"Being polite and courteous"
+},
+
+{
+q:"Shailaja is prettier than either of her three cousins.",
+opt:["most prettier than all of","No improvement","prettier than any of","pretty than either of"],
+ans:"prettier than any of"
+},
+
+{
+q:"Because she didn’t love him, she had to marry him.",
+opt:["Despite","Since","No substitution required","Although"],
+ans:"Although"
+},
+
+{
+q:"Had I a rich person, I would share my wealth.",
+opt:["Were I","I am","No substitution required","Had I been"],
+ans:"Were I"
+},
+
+{
+q:"India have a many all-rounders to match the talent and dedication of Kapil Dev.",
+opt:["has much","is having little","has few","No substitution required"],
+ans:"has few"
+},
+
+{
+q:"When challenged, the man had no answer for his actions.",
+opt:["When to be challenged","While challenges","When in challenge","No substitution required"],
+ans:"No substitution required"
+},
+
+{
+q:"Every year the family goes for a pilgrim to the temple at Tirupathi.",
+opt:["at the pilgrim","from the pilgrimage","on a pilgrimage","No substitution required"],
+ans:"on a pilgrimage"
+},
+
+{
+q:"The forecast predicts that there will be little rain in the month of July.",
+opt:["must be a little rain","would be few rain","should be many rain","No substitution required"],
+ans:"No substitution required"
+}
+
+];
+
+
+
+let current=0,answers={},time=900,interval,submitted=false;
+
+function playSound(id){ document.getElementById(id).play(); }
+
+function loadQ(){
+let q=questions[current];
+document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+let optDiv=document.getElementById("options");
+optDiv.innerHTML="";
+
+q.opt.forEach(o=>{
+let d=document.createElement("div");
+d.className="option";
+d.innerText=o;
+
+if(answers[current]==o) d.classList.add("selected");
+
+d.onclick=()=>{
+if(submitted) return;
+playSound("clickSound");
+answers[current]=o;
+document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+d.classList.add("selected");
+document.getElementById("btn"+current).classList.add("attempted");
+}
+optDiv.appendChild(d);
+});
+
+if(submitted) review();
+}
+
+function review(){
+let q=questions[current];
+
+document.querySelectorAll(".option").forEach(opt=>{
+opt.classList.remove("selected");
+
+if(opt.innerText===q.ans){
+opt.classList.add("correct");
+}
+
+if(answers[current] && answers[current]!==q.ans && opt.innerText===answers[current]){
+opt.classList.add("wrong");
+}
+});
+}
+
+function createPanel(){
+let p=document.getElementById("panel");
+questions.forEach((_,i)=>{
+let b=document.createElement("button");
+b.innerText=i+1;
+b.className="qbtn";
+b.id="btn"+i;
+b.onclick=()=>{current=i;loadQ();}
+p.appendChild(b);
+});
+}
+
+function nextQ(){ 
+  if(current < questions.length - 1){
+    current++;
+    loadQ();
+  } else {
+    submitQuiz(); // last question pe auto submit (optional but best)
+  }
+}
+function clearAns(){ if(!submitted){ delete answers[current]; loadQ(); } }
+
+function submitQuiz(){
+submitted=true;
+playSound("submitSound");
+clearInterval(interval);
+
+let c=0,w=0;
+questions.forEach((q,i)=>{
+if(!answers[i]) return;
+if(answers[i]==q.ans) c++; else w++;
+});
+
+let score=c-(w*0.25);
+let percent=(score/questions.length)*100;
+/* percentile fake realistic */
+let percentile=Math.min(99,Math.floor(percent+Math.random()*10));
+
+let rank="Beginner";
+if(percent>=80) rank="Topper 🏆";
+else if(percent>=60) rank="Advanced";
+else if(percent>=40) rank="Average";
+
+document.getElementById("result").innerHTML=
+`<h3>Score: ${score}</h3>
+<p>Correct: ${c} | Wrong: ${w}</p>
+<p>Percent: ${percent.toFixed(2)}%</p>
+<p>Percentile: ${percentile}</p>
+<h3>Rank: ${rank}</h3>`;
+
+loadQ();
+}
+
+function timerRun(){
+interval=setInterval(()=>{
+time--;
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("timer").innerText=`${m}:${s<10?"0":""+s}`;
+if(time<=0) submitQuiz();
+},1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+
+</body>
+</html>

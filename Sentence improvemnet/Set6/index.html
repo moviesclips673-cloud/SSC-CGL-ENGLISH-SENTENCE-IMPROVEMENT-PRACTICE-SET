@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL Pro Mock Test</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+
+/* LAYOUT */
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+}
+
+/* OPTIONS */
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+/* BUTTONS */
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.primary{ background:#2563eb; color:white;}
+.danger{ background:#dc2626; color:white;}
+.submit{ background:#16a34a; color:white;}
+
+/* PANEL */
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+}
+.attempted{ background:#f59e0b !important; }
+
+/* TIMER */
+.timer{ color:#facc15; font-size:18px; }
+
+/* MOBILE */
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">SSC CGL MOCK TEST (Sentence Improvement) </div>
+
+<div style="text-align:center;">
+⏱ Time Left: <span id="timer" class="timer">15:00</span>
+</div>
+
+<div class="main">
+
+<div class="left">
+<div class="card">
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button class="primary" onclick="nextQ()">Save & Next</button>
+<button class="danger" onclick="clearAns()">Clear</button>
+<button class="submit" onclick="submitQuiz()">Submit</button>
+
+<div id="result"></div>
+</div>
+</div>
+
+<div class="right">
+<div class="card" id="panel"></div>
+</div>
+
+</div>
+
+<!-- SOUND -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+{
+q:"The budding photographer used to climbed up the hill every morning to capture the beauty of the rising sun.",
+opt:["climb up","climbing up","climbs up","is climbs up"],
+ans:"climb up"
+},
+
+{
+q:"The movie Jumanji is base on a children’s book of the same title.",
+opt:["No substitution","is based of","is based upon","is being based by"],
+ans:"is based upon"
+},
+
+{
+q:"In spite of being seriously handicapped, Stephen Hawking’s is one of most eminent modern scientists.",
+opt:["No substitution required","is one of the most","been one of the","was one among most"],
+ans:"is one of the most"
+},
+
+{
+q:"You must employ additional hands in complete the project in time.",
+opt:["to complete the project on time","No substitution required","in completing the project in time","for completing the project of time"],
+ans:"to complete the project on time"
+},
+
+{
+q:"The cashier admitted that he was make a mistake.",
+opt:["No substitution required","have make a mistake","had made a mistake","will make a mistake"],
+ans:"had made a mistake"
+},
+
+{
+q:"One must brush up on entire course before the day of examination.",
+opt:["No substitution","brushing on","brushing off","brush about"],
+ans:"No substitution"
+},
+
+{
+q:"Although she was tired but she went to work.",
+opt:["Although she was tired,","She was although tired,","She was tired,","No substitution required"],
+ans:"Although she was tired,"
+},
+
+{
+q:"Sera and Rimi has enrolled for the same program.",
+opt:["has been","have","No substitution required","is"],
+ans:"have"
+},
+
+{
+q:"None of them are here at this moment.",
+opt:["have here","is here","were here","had here"],
+ans:"is here"
+},
+
+{
+q:"I go to his house personally so that I could persuade him to continue his studies.",
+opt:["will go to his house","gone to his house","went to his house","No substitution required"],
+ans:"went to his house"
+},
+
+{
+q:"I had only my class notes for which I had to prepare for my examination.",
+opt:["No substitution required","in which I have to","from whom I had to","with which I had to"],
+ans:"with which I had to"
+},
+
+{
+q:"The train will arrive with five minutes.",
+opt:["by five minutes","at five minutes","in five minutes","on five minutes"],
+ans:"in five minutes"
+},
+
+{
+q:"While the general was speaking with Mildred, he receives a massage that Butler had escaped.",
+opt:["received a message","receive a message","is receiving a message","No substitution"],
+ans:"received a message"
+},
+
+{
+q:"My wife as well as my friends are going to Italy.",
+opt:["No substitution","have gone to Italy","is going to Italy","were going to Italy"],
+ans:"is going to Italy"
+},
+
+{
+q:"The rule clearly states that heavy equipment is not be carried in the elevator and doing so will incur a fine.",
+opt:["should not be carried","cannot be carried","may not be carried","had not be carried"],
+ans:"should not be carried"
+},
+
+{
+q:"Cheetahs run faster then lions.",
+opt:["ran faster then","are running fast then","run faster than","have ran faster than"],
+ans:"run faster than"
+},
+
+{
+q:"The staff member could not show off that day to the office as his ward was ill.",
+opt:["No substitution","cannot show off","cannot show up","could not show up"],
+ans:"could not show up"
+},
+
+{
+q:"Snow fluttered in Josie’s window as she got ready for work.",
+opt:["inside Jiosie's window","No substitution required","at Josie’s window","outside Josie’s window"],
+ans:"outside Josie’s window"
+},
+
+{
+q:"The volcano erupted and released hot gases.",
+opt:["interrupted","No substitution required","broke open","ruptured"],
+ans:"No substitution required"
+}
+
+];
+
+
+
+let current=0,answers={},time=900,interval,submitted=false;
+
+function playSound(id){ document.getElementById(id).play(); }
+
+function loadQ(){
+let q=questions[current];
+document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+let optDiv=document.getElementById("options");
+optDiv.innerHTML="";
+
+q.opt.forEach(o=>{
+let d=document.createElement("div");
+d.className="option";
+d.innerText=o;
+
+if(answers[current]==o) d.classList.add("selected");
+
+d.onclick=()=>{
+if(submitted) return;
+playSound("clickSound");
+answers[current]=o;
+document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+d.classList.add("selected");
+document.getElementById("btn"+current).classList.add("attempted");
+}
+optDiv.appendChild(d);
+});
+
+if(submitted) review();
+}
+
+function review(){
+let q=questions[current];
+
+document.querySelectorAll(".option").forEach(opt=>{
+opt.classList.remove("selected");
+
+if(opt.innerText===q.ans){
+opt.classList.add("correct");
+}
+
+if(answers[current] && answers[current]!==q.ans && opt.innerText===answers[current]){
+opt.classList.add("wrong");
+}
+});
+}
+
+function createPanel(){
+let p=document.getElementById("panel");
+questions.forEach((_,i)=>{
+let b=document.createElement("button");
+b.innerText=i+1;
+b.className="qbtn";
+b.id="btn"+i;
+b.onclick=()=>{current=i;loadQ();}
+p.appendChild(b);
+});
+}
+
+function nextQ(){ 
+  if(current < questions.length - 1){
+    current++;
+    loadQ();
+  } else {
+    submitQuiz(); // last question pe auto submit (optional but best)
+  }
+}
+function clearAns(){ if(!submitted){ delete answers[current]; loadQ(); } }
+
+function submitQuiz(){
+submitted=true;
+playSound("submitSound");
+clearInterval(interval);
+
+let c=0,w=0;
+questions.forEach((q,i)=>{
+if(!answers[i]) return;
+if(answers[i]==q.ans) c++; else w++;
+});
+
+let score=c-(w*0.25);
+let percent=(score/questions.length)*100;
+/* percentile fake realistic */
+let percentile=Math.min(99,Math.floor(percent+Math.random()*10));
+
+let rank="Beginner";
+if(percent>=80) rank="Topper 🏆";
+else if(percent>=60) rank="Advanced";
+else if(percent>=40) rank="Average";
+
+document.getElementById("result").innerHTML=
+`<h3>Score: ${score}</h3>
+<p>Correct: ${c} | Wrong: ${w}</p>
+<p>Percent: ${percent.toFixed(2)}%</p>
+<p>Percentile: ${percentile}</p>
+<h3>Rank: ${rank}</h3>`;
+
+loadQ();
+}
+
+function timerRun(){
+interval=setInterval(()=>{
+time--;
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("timer").innerText=`${m}:${s<10?"0":""+s}`;
+if(time<=0) submitQuiz();
+},1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+
+</body>
+</html>

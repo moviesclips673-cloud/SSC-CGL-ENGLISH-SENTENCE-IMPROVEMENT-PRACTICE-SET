@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL Pro Mock Test</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+
+/* LAYOUT */
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+}
+
+/* OPTIONS */
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+/* BUTTONS */
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.primary{ background:#2563eb; color:white;}
+.danger{ background:#dc2626; color:white;}
+.submit{ background:#16a34a; color:white;}
+
+/* PANEL */
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+}
+.attempted{ background:#f59e0b !important; }
+
+/* TIMER */
+.timer{ color:#facc15; font-size:18px; }
+
+/* MOBILE */
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">SSC CGL MOCK TEST (Sentence Improvement) </div>
+
+<div style="text-align:center;">
+⏱ Time Left: <span id="timer" class="timer">15:00</span>
+</div>
+
+<div class="main">
+
+<div class="left">
+<div class="card">
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button class="primary" onclick="nextQ()">Save & Next</button>
+<button class="danger" onclick="clearAns()">Clear</button>
+<button class="submit" onclick="submitQuiz()">Submit</button>
+
+<div id="result"></div>
+</div>
+</div>
+
+<div class="right">
+<div class="card" id="panel"></div>
+</div>
+
+</div>
+
+<!-- SOUND -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+
+let questions = [
+
+{
+q:"We insist on you leaving the meeting immediately.",
+opt:["you to leave","your leaving","you leave","No improvement"],
+ans:"your leaving"
+},
+
+{
+q:"The tribe lived with different customs.",
+opt:["on","by","through","No improvement"],
+ans:"by"
+},
+
+{
+q:"Both the families were invited but neither had accepted our invitation.",
+opt:["accepted","did accept","has accepted","No improvement"],
+ans:"accepted"
+},
+
+{
+q:"If I have had money, I would have bought this car.",
+opt:["had","did have","had had","No improvement"],
+ans:"had had"
+},
+
+{
+q:"She has not been well for the past few months.",
+opt:["since the past","for past","since the last","No improvement"],
+ans:"No improvement"
+},
+
+{
+q:"Any bad habit must be nipped on the bud.",
+opt:["on","in","off","No improvement"],
+ans:"in"
+},
+
+{
+q:"Perhaps the wolf was waiting to spring upon him.",
+opt:["had been waited","has waited","could be waiting","No improvement"],
+ans:"No improvement"
+},
+
+{
+q:"The patient died of a wound and not of cancer.",
+opt:["from a wound and not of","of a wound and not from","from a wound and not from","No improvement"],
+ans:"from a wound and not of"
+},
+
+{
+q:"A man may die, nations may rise and fall, but an idea lived on.",
+opt:["lives in","live on","No improvement","lives on"],
+ans:"lives on"
+},
+
+{
+q:"She cuts her haired short in the summer.",
+opt:["hair short","hairy short","No improvement","hair shortest"],
+ans:"hair short"
+},
+
+{
+q:"The Government has been building more schools to provided education at the secondary level.",
+opt:["provide education at","provide educationally on","providing education to","No improvement"],
+ans:"provide education at"
+},
+
+{
+q:"Herbalism had become an all but extinct skill in the Western world.",
+opt:[
+"No improvement",
+"Herbalism has become but all an extinct skill",
+"Herbalism become an extinct skill",
+"Herbalism has become but an extinct skill"
+],
+ans:"No improvement"
+},
+
+{
+q:"Fashion is not something that exists in dresses only.",
+opt:["that exist of","that existing at","No improvement","which exist on"],
+ans:"No improvement"
+},
+
+{
+q:"He sharpened his pencil, but the lead broken as soon as he started writing.",
+opt:["No improvement","lead broke","lead breaking","led break"],
+ans:"lead broke"
+},
+
+{
+q:"The medieval knight was knew for his horsemanship.",
+opt:["were known","was knows","No improvement","was known"],
+ans:"was known"
+},
+
+{
+q:"The snowstorm will effect thousand of travellers.",
+opt:["affect thousands","effect thousands","affected thousand","No improvement"],
+ans:"affect thousands"
+},
+
+{
+q:"This heap of rubbish has not been remove for 6 months.",
+opt:[
+"No improvement",
+"been removing from",
+"been removes since",
+"been removed for"
+],
+ans:"been removed for"
+},
+
+{
+q:"Africa has glaciers on the Mount Kilimanjaro in Tanzania and on the Mount Kenya.",
+opt:[
+"Mount Kilimanjaro in Tanzania and the Mount Kenya",
+"Mount Kilimanjaro in Tanzania and on Mount Kenya",
+"No improvement",
+"the Mount Kilimanjaro in Tanzania and to Mount Kenya"
+],
+ans:"Mount Kilimanjaro in Tanzania and on Mount Kenya"
+},
+
+{
+q:"The students studied a diagrams of a plant cell.",
+opt:["studied a diagram","study a diagrams","studying a diagram","No improvement"],
+ans:"studied a diagram"
+},
+
+{
+q:"People who came into contact with the carrier are in danger of catching the disease.",
+opt:["at dangerous of","No improvement","in danger off","in dangers for"],
+ans:"No improvement"
+},
+
+
+{
+q:"A fully grow Chihuahua weighs less than the average house cat.",
+opt:["fullest grown","fully growth","No improvement","fully grown"],
+ans:"fully grown"
+},
+
+{
+q:"He released the brake, and the tractor slow moved forward.",
+opt:["No improvement","slow move","slowly move","slowly moved"],
+ans:"slowly moved"
+},
+
+{
+q:"The dog will whine at the door when he wants to go out.",
+opt:["wants to gone","want to go","No improvement","wants to going"],
+ans:"No improvement"
+},
+
+{
+q:"The weather on the weekend are supposed to be sunny.",
+opt:["were supposed","No improvement","are supposing","is supposed"],
+ans:"is supposed"
+},
+
+{
+q:"The thieves entered a house at night and decamp with valuable worth Rs. 50,000.",
+opt:["decamped with valuables","No improvement","decamps with valuable","decamping with valuably"],
+ans:"decamped with valuables"
+},
+
+{
+q:"His father was few proud of his power over the horse.",
+opt:["No improvement","much proudest","very proud","very proudly"],
+ans:"very proud"
+},
+
+{
+q:"They hired a maid to have cleaner the house.",
+opt:["to cleans","No improvement","to clean","for cleaner"],
+ans:"to clean"
+},
+
+{
+q:"Their appointment lasted for almost an hour.",
+opt:["lastly for","lasting for","No improvement","last for"],
+ans:"No improvement"
+},
+
+{
+q:"A young girl was kidnapped from the mainly street in 3 o’clock yesterday afternoon.",
+opt:["main streets in","main street on","No improvement","main street at"],
+ans:"main street at"
+},
+
+{
+q:"I try to travelling lightly, packing only the bare essentials.",
+opt:["No improvement","travelled light","travels lightly","travel lightly"],
+ans:"travel lightly"
+},
+
+{
+q:"The dog chased the ball into the neighbour’s yard.",
+opt:["chase the ball","No improvement","chasing the ball","has chasing the ball"],
+ans:"No improvement"
+},
+
+{
+q:"Add more flour if the dough is too stickiest.",
+opt:["too stickier","too sticky","No improvement","much stick"],
+ans:"too sticky"
+},
+
+{
+q:"There are a number of places of historical or religiously importance.",
+opt:["religiosity important","religious importance","No improvement","religious important"],
+ans:"religious importance"
+},
+
+{
+q:"He always checks the weather in the morning before he leaves for working.",
+opt:["leaves for work","leave for work","left for works","No improvement"],
+ans:"leaves for work"
+},
+
+{
+q:"The efforts of the Government in providing health education and Primary Health Centres is borne fruits.",
+opt:["has borne","No improvement","have borne","was bore"],
+ans:"have borne"
+},
+
+{
+q:"She dedicated her entire life to the serviced of the poorest of the poor.",
+opt:["service of the poorest","No improvement","services off the poorest","serviced of the poorer"],
+ans:"service of the poorest"
+},
+
+{
+q:"The shelf is too highest for me to reach.",
+opt:["too highly","more higher","No improvement","too high"],
+ans:"too high"
+},
+
+{
+q:"They weren't allows to take their dog into the store.",
+opt:["allow to take","No improvement","allowed to took","allowed to take"],
+ans:"allowed to take"
+},
+
+{
+q:"I can’t concentrate on my work because I am thinking off that beautiful scene.",
+opt:["was think of","am thinking about","is thinking about","No improvement"],
+ans:"am thinking about"
+},
+
+{
+q:"Neither of the two companies are winning in the price war.",
+opt:[
+"Neither of two company is winning",
+"Neither of the companies are winning",
+"Neither of the two companies is winning",
+"No improvement"
+],
+ans:"Neither of the two companies is winning"
+}
+
+
+];
+
+
+let current=0,answers={},time=900,interval,submitted=false;
+
+function playSound(id){ document.getElementById(id).play(); }
+
+function loadQ(){
+let q=questions[current];
+document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+let optDiv=document.getElementById("options");
+optDiv.innerHTML="";
+
+q.opt.forEach(o=>{
+let d=document.createElement("div");
+d.className="option";
+d.innerText=o;
+
+if(answers[current]==o) d.classList.add("selected");
+
+d.onclick=()=>{
+if(submitted) return;
+playSound("clickSound");
+answers[current]=o;
+document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+d.classList.add("selected");
+document.getElementById("btn"+current).classList.add("attempted");
+}
+optDiv.appendChild(d);
+});
+
+if(submitted) review();
+}
+
+function review(){
+let q=questions[current];
+
+document.querySelectorAll(".option").forEach(opt=>{
+opt.classList.remove("selected");
+
+if(opt.innerText===q.ans){
+opt.classList.add("correct");
+}
+
+if(answers[current] && answers[current]!==q.ans && opt.innerText===answers[current]){
+opt.classList.add("wrong");
+}
+});
+}
+
+function createPanel(){
+let p=document.getElementById("panel");
+questions.forEach((_,i)=>{
+let b=document.createElement("button");
+b.innerText=i+1;
+b.className="qbtn";
+b.id="btn"+i;
+b.onclick=()=>{current=i;loadQ();}
+p.appendChild(b);
+});
+}
+
+function nextQ(){ 
+  if(current < questions.length - 1){
+    current++;
+    loadQ();
+  } else {
+    submitQuiz(); // last question pe auto submit (optional but best)
+  }
+}
+function clearAns(){ if(!submitted){ delete answers[current]; loadQ(); } }
+
+function submitQuiz(){
+submitted=true;
+playSound("submitSound");
+clearInterval(interval);
+
+let c=0,w=0;
+questions.forEach((q,i)=>{
+if(!answers[i]) return;
+if(answers[i]==q.ans) c++; else w++;
+});
+
+let score=c-(w*0.25);
+let percent=(score/questions.length)*100;
+/* percentile fake realistic */
+let percentile=Math.min(99,Math.floor(percent+Math.random()*10));
+
+let rank="Beginner";
+if(percent>=80) rank="Topper 🏆";
+else if(percent>=60) rank="Advanced";
+else if(percent>=40) rank="Average";
+
+document.getElementById("result").innerHTML=
+`<h3>Score: ${score}</h3>
+<p>Correct: ${c} | Wrong: ${w}</p>
+<p>Percent: ${percent.toFixed(2)}%</p>
+<p>Percentile: ${percentile}</p>
+<h3>Rank: ${rank}</h3>`;
+
+loadQ();
+}
+
+function timerRun(){
+interval=setInterval(()=>{
+time--;
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("timer").innerText=`${m}:${s<10?"0":""+s}`;
+if(time<=0) submitQuiz();
+},1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+
+</body>
+</html>

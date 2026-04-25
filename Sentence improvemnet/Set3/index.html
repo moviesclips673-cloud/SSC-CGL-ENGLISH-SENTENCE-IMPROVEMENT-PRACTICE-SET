@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL Pro Mock Test</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+
+/* LAYOUT */
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+}
+
+/* OPTIONS */
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+/* BUTTONS */
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.primary{ background:#2563eb; color:white;}
+.danger{ background:#dc2626; color:white;}
+.submit{ background:#16a34a; color:white;}
+
+/* PANEL */
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+}
+.attempted{ background:#f59e0b !important; }
+
+/* TIMER */
+.timer{ color:#facc15; font-size:18px; }
+
+/* MOBILE */
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">SSC CGL MOCK TEST (Sentence Improvement) </div>
+
+<div style="text-align:center;">
+⏱ Time Left: <span id="timer" class="timer">15:00</span>
+</div>
+
+<div class="main">
+
+<div class="left">
+<div class="card">
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button class="primary" onclick="nextQ()">Save & Next</button>
+<button class="danger" onclick="clearAns()">Clear</button>
+<button class="submit" onclick="submitQuiz()">Submit</button>
+
+<div id="result"></div>
+</div>
+</div>
+
+<div class="right">
+<div class="card" id="panel"></div>
+</div>
+
+</div>
+
+<!-- SOUND -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+{
+q:"A deer is likely to attack by lions or tigers throughout its life.",
+opt:["No substitution","going to attack","will be likely attacked","will be attacked"],
+ans:"will be attacked"
+},
+
+{
+q:"The cyclone is worsing the situation in Mumbai.",
+opt:["is worsened","has worsed","has worsened","No substitution required"],
+ans:"has worsened"
+},
+
+{
+q:"You must be quite good acquainted with the terrain in this jungle.",
+opt:["better acquaint","No substitution","best acquainted","well acquainted"],
+ans:"well acquainted"
+},
+
+{
+q:"Does this plant be kept indoors?",
+opt:["Did","Do","Can","No substitution"],
+ans:"Can"
+},
+
+{
+q:"The crisis was averted due to timely intervention by the government.",
+opt:["was been averted","be averted","No substitution required","is averting"],
+ans:"No substitution required"
+},
+
+{
+q:"He was 55 years old when his first novel had been published by his friend.",
+opt:["was been published","was published","was got published","No improvement required"],
+ans:"was published"
+},
+
+{
+q:"Rajan said that he was left with very few money.",
+opt:["with few money","with a few money","with lesser money","with very little money"],
+ans:"with very little money"
+},
+
+{
+q:"Yes, I have heard of his scheme for perpetual peace, and it is very interested but hardly feasible.",
+opt:["very interesting but hardly","though interesting but hard","much interesting but hardly","No improvement"],
+ans:"very interesting but hardly"
+},
+
+{
+q:"He is ashamed of himself and his behaviour, and determines to do what he can, to make amend.",
+opt:["For making amend","making amends","make amends","No improvement required"],
+ans:"make amends"
+},
+
+{
+q:"Therapy is often difficult as people with a disorder frequently do not consider themselves to have a problem.",
+opt:["To be a","To be the","Having the","No improvement"],
+ans:"No improvement"
+},
+
+{
+q:"Unless he has permission from his parents, he wouldn't travel alone.",
+opt:["If he had permission from his parents","No substitution","Unless he had permission from his parents","Unless he had permitted by his parents"],
+ans:"Unless he had permission from his parents"
+},
+
+{
+q:"Physical activity has been projected to be helpful on avoidance of depression, by the experts.",
+opt:["projected to be helpful about avoidance","projected to be helpful in the avoidance","projected to be helpful for avoidance","projected to be helpful of avoidance"],
+ans:"projected to be helpful in the avoidance"
+},
+
+{
+q:"The cat climbed a tree and perched itself on a branch.",
+opt:["perked","perished","No substitution required","parched"],
+ans:"No substitution required"
+},
+
+{
+q:"The boy tried to complete the task on time because he didn’t want to miss farther tasks.",
+opt:["doesn’t want to miss farther tasks","didn’t want of miss farther tasks","doesn’t want to miss further tasks","didn’t want to miss further tasks"],
+ans:"didn’t want to miss further tasks"
+},
+
+{
+q:"She is too good and real.",
+opt:["more good and real","very good but real","too good but real","too good to be real"],
+ans:"too good to be real"
+},
+
+{
+q:"You must either jump overboard into the sea or slain with your own sword.",
+opt:["be slain with your own sword","be slayed with your own sword","slewed with your own sword","No improvement"],
+ans:"be slain with your own sword"
+},
+
+{
+q:"I will buy the house provided it is quite sound.",
+opt:["whether","until","unless","No substitution required"],
+ans:"No substitution required"
+},
+
+{
+q:"Drop me a message when the food will be ready.",
+opt:["the food will be prepared","the food will ready","the food shall be ready","the food is ready"],
+ans:"the food is ready"
+},
+
+{
+q:"The porter denied to take the money.",
+opt:["No substitution","denied taking","denied from taking","denied for taking"],
+ans:"denied taking"
+},
+
+{
+q:"He is determined in expanding his business.",
+opt:["determined to expand","determined at expansion","No substitution","determining for expanding"],
+ans:"determined to expand"
+}
+
+];
+
+
+
+let current=0,answers={},time=900,interval,submitted=false;
+
+function playSound(id){ document.getElementById(id).play(); }
+
+function loadQ(){
+let q=questions[current];
+document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+let optDiv=document.getElementById("options");
+optDiv.innerHTML="";
+
+q.opt.forEach(o=>{
+let d=document.createElement("div");
+d.className="option";
+d.innerText=o;
+
+if(answers[current]==o) d.classList.add("selected");
+
+d.onclick=()=>{
+if(submitted) return;
+playSound("clickSound");
+answers[current]=o;
+document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+d.classList.add("selected");
+document.getElementById("btn"+current).classList.add("attempted");
+}
+optDiv.appendChild(d);
+});
+
+if(submitted) review();
+}
+
+function review(){
+let q=questions[current];
+
+document.querySelectorAll(".option").forEach(opt=>{
+opt.classList.remove("selected");
+
+if(opt.innerText===q.ans){
+opt.classList.add("correct");
+}
+
+if(answers[current] && answers[current]!==q.ans && opt.innerText===answers[current]){
+opt.classList.add("wrong");
+}
+});
+}
+
+function createPanel(){
+let p=document.getElementById("panel");
+questions.forEach((_,i)=>{
+let b=document.createElement("button");
+b.innerText=i+1;
+b.className="qbtn";
+b.id="btn"+i;
+b.onclick=()=>{current=i;loadQ();}
+p.appendChild(b);
+});
+}
+
+function nextQ(){ 
+  if(current < questions.length - 1){
+    current++;
+    loadQ();
+  } else {
+    submitQuiz(); // last question pe auto submit (optional but best)
+  }
+}
+function clearAns(){ if(!submitted){ delete answers[current]; loadQ(); } }
+
+function submitQuiz(){
+submitted=true;
+playSound("submitSound");
+clearInterval(interval);
+
+let c=0,w=0;
+questions.forEach((q,i)=>{
+if(!answers[i]) return;
+if(answers[i]==q.ans) c++; else w++;
+});
+
+let score=c-(w*0.25);
+let percent=(score/questions.length)*100;
+/* percentile fake realistic */
+let percentile=Math.min(99,Math.floor(percent+Math.random()*10));
+
+let rank="Beginner";
+if(percent>=80) rank="Topper 🏆";
+else if(percent>=60) rank="Advanced";
+else if(percent>=40) rank="Average";
+
+document.getElementById("result").innerHTML=
+`<h3>Score: ${score}</h3>
+<p>Correct: ${c} | Wrong: ${w}</p>
+<p>Percent: ${percent.toFixed(2)}%</p>
+<p>Percentile: ${percentile}</p>
+<h3>Rank: ${rank}</h3>`;
+
+loadQ();
+}
+
+function timerRun(){
+interval=setInterval(()=>{
+time--;
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("timer").innerText=`${m}:${s<10?"0":""+s}`;
+if(time<=0) submitQuiz();
+},1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+
+</body>
+</html>

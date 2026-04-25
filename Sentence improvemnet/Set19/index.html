@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL Pro Mock Test</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+
+/* LAYOUT */
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+}
+
+/* OPTIONS */
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+/* BUTTONS */
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.primary{ background:#2563eb; color:white;}
+.danger{ background:#dc2626; color:white;}
+.submit{ background:#16a34a; color:white;}
+
+/* PANEL */
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+}
+.attempted{ background:#f59e0b !important; }
+
+/* TIMER */
+.timer{ color:#facc15; font-size:18px; }
+
+/* MOBILE */
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">SSC CGL MOCK TEST (Sentence Improvement) </div>
+
+<div style="text-align:center;">
+⏱ Time Left: <span id="timer" class="timer">15:00</span>
+</div>
+
+<div class="main">
+
+<div class="left">
+<div class="card">
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button class="primary" onclick="nextQ()">Save & Next</button>
+<button class="danger" onclick="clearAns()">Clear</button>
+<button class="submit" onclick="submitQuiz()">Submit</button>
+
+<div id="result"></div>
+</div>
+</div>
+
+<div class="right">
+<div class="card" id="panel"></div>
+</div>
+
+</div>
+
+<!-- SOUND -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+{
+q:"I am definitely late, the bus will have left the bus stop by the time I reach there.",
+opt:["would have left","will be leaving","will leave","no improvement"],
+ans:"no improvement"
+},
+
+{
+q:"The police broke away the concert as it turned violent.",
+opt:["broke through","broke up","broke off","no improvement"],
+ans:"broke up"
+},
+
+{
+q:"Reena cannot put forth with her nasty fellow.",
+opt:["put in","put out","put up","no improvement"],
+ans:"put up"
+},
+
+{
+q:"Rohit did many mischiefs.",
+opt:["committed many mischiefs","made many a mischiefs","made much mischiefs","no improvement"],
+ans:"no improvement"
+},
+
+{
+q:"The kid jumped with delight on seeing the joker at the circus.",
+opt:["dud","ruffian","clown","no improvement"],
+ans:"clown"
+},
+
+{
+q:"One should get trained to prepare one’s own breakfast.",
+opt:["habituated","used","prepared","no improvement"],
+ans:"used"
+},
+
+{
+q:"The young man was carried by the passionate appeal made by the social worker.",
+opt:["was carried towards","was carried off by","got carried away by","no improvement"],
+ans:"got carried away by"
+},
+
+{
+q:"Due to heavy monsoon showers, the water in the dam rose another foot.",
+opt:["raised another foot","raised by a feet.","had risen a foot","no improvement"],
+ans:"no improvement"
+},
+
+{
+q:"I myself think that this investigation is biased.",
+opt:["I think myself","I thought myself","I myself thought","no improvement"],
+ans:"no improvement"
+},
+
+{
+q:"Fans queue for the concert tickets since early morning.",
+opt:["has queued up","have had queued","have been queuing up","no improvement"],
+ans:"have been queuing up"
+},
+
+{
+q:"Human beings are social animals, who are living in communities, regulated by social norms and laws.",
+opt:["living in communities","living amongst a community","living in midst of communities","no improvement"],
+ans:"living in communities"
+},
+
+{
+q:"Virat bats very well, didn’t he?",
+opt:["isn’t it","doesn’t he","wasn’t it","no improvement"],
+ans:"doesn’t he"
+},
+
+{
+q:"As the financial situation worsened we realized that we were heading toward a disaster.",
+opt:["along","into","for","no improvement"],
+ans:"toward a disaster"
+},
+
+{
+q:"After today’s terrible test I am sure that my teacher’s opinion about me will change for the worse.",
+opt:["for","of","in","no improvement"],
+ans:"of"
+},
+
+{
+q:"The parents gave their children some advice before they left for the picnic.",
+opt:["advices","advise","advises","no improvement"],
+ans:"no improvement"
+},
+
+{
+q:"The passengers were waited for the flight at the emigration lobby, for long.",
+opt:["had wait","had been waited","have been waiting","no improvement"],
+ans:"have been waiting"
+},
+
+{
+q:"The public vent their anger on social media to protest toward police brutality.",
+opt:["for","against","regards","no improvement"],
+ans:"against"
+},
+
+{
+q:"Look at this video clip in which I, my friend and you are enjoying a boat ride.",
+opt:["you, my friend and I","I, you and my friend","my friend, you and I","no improvement"],
+ans:"you, my friend and I"
+},
+
+{
+q:"Any bad habit must be nipped on the bud.",
+opt:["on","in","off","no improvement"],
+ans:"in"
+},
+
+{
+q:"The patient died of a wound and not of cancer.",
+opt:["from a wound and not of","of a wound and not from","from a wound and not from","no improvement"],
+ans:"from a wound and not of"
+},
+
+ 
+
+{
+q:"When I last saw Ravi, he had been running to catch his bus.",
+opt:["ran","was running","had run","no improvement"],
+ans:"was running"
+},
+
+{
+q:"I would love to availing a short holiday, and go for an overnight trek.",
+opt:["to avail myself of","to avail of","to avail myself","no improvement"],
+ans:"to avail myself of"
+},
+
+{
+q:"She has fallen out with the boy she is supposed to marry.",
+opt:["fell out with","has fallen out of","has fallen in with","no improvement"],
+ans:"no improvement"
+},
+
+{
+q:"The footballers has been arguing with the coach since morning.",
+opt:["was","had been","have been","no improvement"],
+ans:"have been"
+},
+
+{
+q:"She has not been well for the past few months.",
+opt:["since the past","for past","since the last","no improvement"],
+ans:"no improvement"
+},
+
+{
+q:"When we reached the site of the crash, we found only three alive men in the wreck.",
+opt:["living","men alive","live men","No improvement"],
+ans:"men alive"
+},
+
+{
+q:"I have still to meet a person who is perfectly satisfied with his job.",
+opt:["I am still to meet","I might still meet","I am still meet","No improvement"],
+ans:"No improvement"
+},
+
+{
+q:"The US and Australia have jointly test fired a hypersonic missile capable of moving at a speed eight times more fast than sound.",
+opt:["at a speed eight times as fast as sound","at a speed eight times faster than sound","with the speed eight times as faster as sound","No improvement"],
+ans:"at a speed eight times as fast as sound"
+},
+
+{
+q:"No one cared for the boy after his father died.",
+opt:["cared for the boy since his father died","took the boy for care after his father’s death","took care of the boy after his father died","No improvement"],
+ans:"took care of the boy after his father died"
+},
+
+{
+q:"I have been telling her that she had better consulted a good doctor.",
+opt:["consulting","consult","been consulting","No improvement"],
+ans:"consult"
+},
+
+{
+q:"The Supreme Court decided to return the disputed property to its right owner.",
+opt:["rightful","righteous","upstanding","No improvement"],
+ans:"rightful"
+},
+
+{
+q:"All but him made an attempt.",
+opt:["All but he","All but himself","All but his","No improvement"],
+ans:"All but he"
+},
+
+{
+q:"Even though it rains, I will attend the meeting.",
+opt:["Even if","Nevertheless","However","No improvement"],
+ans:"Even if"
+},
+
+{
+q:"What is worser is that there is practically no room for improved relations as long as Mr. Gupta keeps the issue floating.",
+opt:["What is worsen","What is worse","What is worsing","No Improvement"],
+ans:"What is worse"
+},
+
+{
+q:"His policies were seen by much as crimping investment at a time slumping copper prices were weighing on the economy.",
+opt:["were seen by mostly as","were seen by many as","were seen by majorly as","No improvement"],
+ans:"were seen by many as"
+},
+
+{
+q:"She broke down at his words uttered with blatant disregard for a personal’s feelings.",
+opt:["personnel’s","person’s","person","No improvement"],
+ans:"person’s"
+},
+
+{
+q:"His decision will be fair to everyone as he is the most disinterested party in this controversy.",
+opt:["fairing","will fair","had fair","No improvement"],
+ans:"No improvement"
+},
+
+{
+q:"Life in more thriving towns is intimately connected with the local trades and industries.",
+opt:["much","much more","most","No improvement"],
+ans:"No improvement"
+},
+
+{
+q:"Twelve workers were killed in the conflict between two trade unions.",
+opt:["quarrel","clash","confrontation","No improvement"],
+ans:"No improvement"
+},
+
+{
+q:"No one was there on the platform after the train had left.",
+opt:["No one were there on","No one was on there","None was there on","No improvement"],
+ans:"No improvement"
+},
+
+{
+q:"We insist on you leaving the meeting immediately.",
+opt:["you to leave","your leaving","you leave","No improvement"],
+ans:"your leaving"
+}
+
+];
+
+
+
+let current=0,answers={},time=900,interval,submitted=false;
+
+function playSound(id){ document.getElementById(id).play(); }
+
+function loadQ(){
+let q=questions[current];
+document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+let optDiv=document.getElementById("options");
+optDiv.innerHTML="";
+
+q.opt.forEach(o=>{
+let d=document.createElement("div");
+d.className="option";
+d.innerText=o;
+
+if(answers[current]==o) d.classList.add("selected");
+
+d.onclick=()=>{
+if(submitted) return;
+playSound("clickSound");
+answers[current]=o;
+document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+d.classList.add("selected");
+document.getElementById("btn"+current).classList.add("attempted");
+}
+optDiv.appendChild(d);
+});
+
+if(submitted) review();
+}
+
+function review(){
+let q=questions[current];
+
+document.querySelectorAll(".option").forEach(opt=>{
+opt.classList.remove("selected");
+
+if(opt.innerText===q.ans){
+opt.classList.add("correct");
+}
+
+if(answers[current] && answers[current]!==q.ans && opt.innerText===answers[current]){
+opt.classList.add("wrong");
+}
+});
+}
+
+function createPanel(){
+let p=document.getElementById("panel");
+questions.forEach((_,i)=>{
+let b=document.createElement("button");
+b.innerText=i+1;
+b.className="qbtn";
+b.id="btn"+i;
+b.onclick=()=>{current=i;loadQ();}
+p.appendChild(b);
+});
+}
+
+function nextQ(){ 
+  if(current < questions.length - 1){
+    current++;
+    loadQ();
+  } else {
+    submitQuiz(); // last question pe auto submit (optional but best)
+  }
+}
+function clearAns(){ if(!submitted){ delete answers[current]; loadQ(); } }
+
+function submitQuiz(){
+submitted=true;
+playSound("submitSound");
+clearInterval(interval);
+
+let c=0,w=0;
+questions.forEach((q,i)=>{
+if(!answers[i]) return;
+if(answers[i]==q.ans) c++; else w++;
+});
+
+let score=c-(w*0.25);
+let percent=(score/questions.length)*100;
+/* percentile fake realistic */
+let percentile=Math.min(99,Math.floor(percent+Math.random()*10));
+
+let rank="Beginner";
+if(percent>=80) rank="Topper 🏆";
+else if(percent>=60) rank="Advanced";
+else if(percent>=40) rank="Average";
+
+document.getElementById("result").innerHTML=
+`<h3>Score: ${score}</h3>
+<p>Correct: ${c} | Wrong: ${w}</p>
+<p>Percent: ${percent.toFixed(2)}%</p>
+<p>Percentile: ${percentile}</p>
+<h3>Rank: ${rank}</h3>`;
+
+loadQ();
+}
+
+function timerRun(){
+interval=setInterval(()=>{
+time--;
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("timer").innerText=`${m}:${s<10?"0":""+s}`;
+if(time<=0) submitQuiz();
+},1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+
+</body>
+</html>

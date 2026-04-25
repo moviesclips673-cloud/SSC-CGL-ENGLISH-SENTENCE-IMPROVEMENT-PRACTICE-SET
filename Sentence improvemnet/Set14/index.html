@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL Pro Mock Test</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+
+/* LAYOUT */
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+}
+
+/* OPTIONS */
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+/* BUTTONS */
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.primary{ background:#2563eb; color:white;}
+.danger{ background:#dc2626; color:white;}
+.submit{ background:#16a34a; color:white;}
+
+/* PANEL */
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+}
+.attempted{ background:#f59e0b !important; }
+
+/* TIMER */
+.timer{ color:#facc15; font-size:18px; }
+
+/* MOBILE */
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">SSC CGL MOCK TEST (Sentence Improvement) </div>
+
+<div style="text-align:center;">
+⏱ Time Left: <span id="timer" class="timer">15:00</span>
+</div>
+
+<div class="main">
+
+<div class="left">
+<div class="card">
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button class="primary" onclick="nextQ()">Save & Next</button>
+<button class="danger" onclick="clearAns()">Clear</button>
+<button class="submit" onclick="submitQuiz()">Submit</button>
+
+<div id="result"></div>
+</div>
+</div>
+
+<div class="right">
+<div class="card" id="panel"></div>
+</div>
+
+</div>
+
+<!-- SOUND -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+
+let questions= [
+
+{
+q:"It was quite clear that the runner could be able to improve upon his own record.",
+opt:["will be able","should be able","would be able","No improvement"],
+ans:"would be able"
+},
+
+{
+q:"The festival is likely to fall in December.",
+opt:["will likely to fall","will be likely to fall","will likely for fall","No improvement"],
+ans:"No improvement"
+},
+
+{
+q:"Many a man would welcome the opportunity.",
+opt:["Many man","A many man","Many a men","No improvement"],
+ans:"No improvement"
+},
+
+{
+q:"The greater the demand higher the price.",
+opt:["High","the high","the higher","No improvement"],
+ans:"the higher"
+},
+
+{
+q:"I prefer to ride than to walk.",
+opt:["riding to walking","ride to walk","riding than walking","No Improvement"],
+ans:"ride to walk"
+},
+
+{
+q:"The fishermen are fishing in the sea from sunrise and will continue to do so until sunset.",
+opt:["have fished","have been fishing","were fishing","No improvement"],
+ans:"have been fishing"
+},
+
+{
+q:"The newspaper provides more international news than domestic.",
+opt:["national","alien","provincial","No improvement"],
+ans:"national"
+},
+
+{
+q:"The teacher was very angry at his student.",
+opt:["angry with","angry against","angry about","No improvement"],
+ans:"angry with"
+},
+
+{
+q:"The article should not exceed more than hundred words.",
+opt:["exceed beyond","exceed than","exceed","No improvement"],
+ans:"exceed"
+},
+
+{
+q:"Man is the only animal who can talk.",
+opt:["which","whom","that","No improvement"],
+ans:"that"
+},
+
+{
+q:"He did not know the answer, i did not neither.",
+opt:["neither did I","either did I","neither have I","No improvement"],
+ans:"neither did I"
+},
+
+{
+q:"When the owner offered tea, the peon denied it.",
+opt:["disliked","declined","disobeyed","No improvement"],
+ans:"declined"
+},
+
+{
+q:"The advancements in medical science has proved to be a boon for all of us.",
+opt:["has proven","had proven","have proved","No improvement"],
+ans:"have proved"
+},
+
+{
+q:"Please report to me when you return back from Delhi.",
+opt:["you have returned back from","you return from","you returned back from","No Improvement"],
+ans:"you return from"
+},
+
+{
+q:"Ravi has been demanding a lot more marks, doesn’t he?",
+opt:["hasn’t he?","isn’t he?","isn’t it ?","No improvement"],
+ans:"hasn’t he?"
+},
+
+{
+q:"Exercise is benevolent to good health.",
+opt:["beneficial","beneficent","bounteous","No improvement"],
+ans:"beneficial"
+},
+
+{
+q:"He parked his vehicle under the shade of a tree.",
+opt:["on","in","beneath","No improvement"],
+ans:"No improvement"
+},
+
+{
+q:"In case if it rains, I shall not visit you.",
+opt:["If so","In case of","In case","No improvement"],
+ans:"In case"
+},
+
+{
+q:"TV sets have become costlier, thanks to the sudden rise in the prices of imported compounds.",
+opt:["tubes","components","things","No improvement"],
+ans:"components"
+},
+
+{
+q:"Because the enemy had a reputation for engaging in sneak attacks we were frequently on the alert.",
+opt:["occasionally","inevitably","constantly","No improvement"],
+ans:"constantly"
+},
+ 
+
+{
+q:"Less people came to watch cricket matches this year, so the gate receipts were lesser than last year.",
+opt:["Many","Fewer","Lot of","No improvement"],
+ans:"Fewer"
+},
+
+{
+q:"God has bestowed man unusual gifts.",
+opt:["bestowed with man","bestowed for man","bestowed on man","No improvement"],
+ans:"bestowed on man"
+},
+
+{
+q:"All the candidates will give a test on Friday.",
+opt:["appear","take","accept","No improvement"],
+ans:"take"
+},
+
+{
+q:"Of the two plans submitted by the architect, this is the one more likely to be accepted.",
+opt:["much likely","No substitution required","most likely","most likelihood"],
+ans:"most likely"
+},
+
+{
+q:"The student apologised the teacher for the delay in submitting the assignment.",
+opt:["No substitution required","apologised to the teacher","is apologized to the teacher","has apologized with the teacher"],
+ans:"apologised to the teacher"
+},
+
+{
+q:"Computer crime have been in the news since the nineteen eighties.",
+opt:["has been on the news since","No substitution required","has been in the news from","has been in the news since"],
+ans:"has been in the news since"
+},
+
+{
+q:"The investigation revealed that both of they had given false information to obtain the certificates.",
+opt:["revealed that both of them","reveals that how they both","reveal that them both","No substitution required"],
+ans:"revealed that both of them"
+}
+
+
+];
+
+
+let current=0,answers={},time=900,interval,submitted=false;
+
+function playSound(id){ document.getElementById(id).play(); }
+
+function loadQ(){
+let q=questions[current];
+document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+let optDiv=document.getElementById("options");
+optDiv.innerHTML="";
+
+q.opt.forEach(o=>{
+let d=document.createElement("div");
+d.className="option";
+d.innerText=o;
+
+if(answers[current]==o) d.classList.add("selected");
+
+d.onclick=()=>{
+if(submitted) return;
+playSound("clickSound");
+answers[current]=o;
+document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+d.classList.add("selected");
+document.getElementById("btn"+current).classList.add("attempted");
+}
+optDiv.appendChild(d);
+});
+
+if(submitted) review();
+}
+
+function review(){
+let q=questions[current];
+
+document.querySelectorAll(".option").forEach(opt=>{
+opt.classList.remove("selected");
+
+if(opt.innerText===q.ans){
+opt.classList.add("correct");
+}
+
+if(answers[current] && answers[current]!==q.ans && opt.innerText===answers[current]){
+opt.classList.add("wrong");
+}
+});
+}
+
+function createPanel(){
+let p=document.getElementById("panel");
+questions.forEach((_,i)=>{
+let b=document.createElement("button");
+b.innerText=i+1;
+b.className="qbtn";
+b.id="btn"+i;
+b.onclick=()=>{current=i;loadQ();}
+p.appendChild(b);
+});
+}
+
+function nextQ(){ 
+  if(current < questions.length - 1){
+    current++;
+    loadQ();
+  } else {
+    submitQuiz(); // last question pe auto submit (optional but best)
+  }
+}
+function clearAns(){ if(!submitted){ delete answers[current]; loadQ(); } }
+
+function submitQuiz(){
+submitted=true;
+playSound("submitSound");
+clearInterval(interval);
+
+let c=0,w=0;
+questions.forEach((q,i)=>{
+if(!answers[i]) return;
+if(answers[i]==q.ans) c++; else w++;
+});
+
+let score=c-(w*0.25);
+let percent=(score/questions.length)*100;
+/* percentile fake realistic */
+let percentile=Math.min(99,Math.floor(percent+Math.random()*10));
+
+let rank="Beginner";
+if(percent>=80) rank="Topper 🏆";
+else if(percent>=60) rank="Advanced";
+else if(percent>=40) rank="Average";
+
+document.getElementById("result").innerHTML=
+`<h3>Score: ${score}</h3>
+<p>Correct: ${c} | Wrong: ${w}</p>
+<p>Percent: ${percent.toFixed(2)}%</p>
+<p>Percentile: ${percentile}</p>
+<h3>Rank: ${rank}</h3>`;
+
+loadQ();
+}
+
+function timerRun(){
+interval=setInterval(()=>{
+time--;
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("timer").innerText=`${m}:${s<10?"0":""+s}`;
+if(time<=0) submitQuiz();
+},1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL Pro Mock Test</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+
+/* LAYOUT */
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+}
+
+/* OPTIONS */
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+/* BUTTONS */
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.primary{ background:#2563eb; color:white;}
+.danger{ background:#dc2626; color:white;}
+.submit{ background:#16a34a; color:white;}
+
+/* PANEL */
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+}
+.attempted{ background:#f59e0b !important; }
+
+/* TIMER */
+.timer{ color:#facc15; font-size:18px; }
+
+/* MOBILE */
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">SSC CGL MOCK TEST (Sentence Improvement) </div>
+
+<div style="text-align:center;">
+⏱ Time Left: <span id="timer" class="timer">15:00</span>
+</div>
+
+<div class="main">
+
+<div class="left">
+<div class="card">
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button class="primary" onclick="nextQ()">Save & Next</button>
+<button class="danger" onclick="clearAns()">Clear</button>
+<button class="submit" onclick="submitQuiz()">Submit</button>
+
+<div id="result"></div>
+</div>
+</div>
+
+<div class="right">
+<div class="card" id="panel"></div>
+</div>
+
+</div>
+
+<!-- SOUND -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+let questions = [
+
+{
+q:"The actors is to shoot the scene three times.",
+opt:["No improvement","had to shooting","has to shoot","had to shoot"],
+ans:"has to shoot"
+},
+
+{
+q:"The crime scene were surround by yellow tape.",
+opt:["No improvement","was surrounded","were surrounded","was surround"],
+ans:"was surrounded"
+},
+
+{
+q:"I can hear the band which is playing patriotic tunes, in the playground.",
+opt:["No improvement","patriot tunes","patriotic tuning","patriotically tuned"],
+ans:"No improvement"
+},
+
+{
+q:"I won't bore you with the details, but I finally finish my taxes.",
+opt:["No improvement","finally finished","final finishing","finally finishing"],
+ans:"finally finished"
+},
+
+{
+q:"Remember to close the windows before you leave.",
+opt:["your leave","No improvement","you leaves","you have leaving"],
+ans:"No improvement"
+},
+
+{
+q:"None of the witnessed could identify the suspect.",
+opt:["No improvement","witness had identify","witnessed could identified","witnesses could identify"],
+ans:"witnesses could identify"
+},
+
+{
+q:"I can sees the mountains in the distance.",
+opt:["No improvement","can seen","can saw","can see"],
+ans:"can see"
+},
+
+{
+q:"The early morning flight is the lest expensive.",
+opt:["least’s expensive","least expensive","lastly expensive","No improvement"],
+ans:"least expensive"
+},
+
+{
+q:"His shoes were soaked from walk through the dew.",
+opt:["soaked from walking","soak from walking","No improvement","soaks from walk"],
+ans:"soaked from walking"
+},
+
+{
+q:"We keeps a horse, two cows, and six chickens.",
+opt:["has keeps a","keep a","keeping a","No improvement"],
+ans:"keep a"
+},
+
+{
+q:"If proper treat, the wound should heal within a few weeks.",
+opt:["proper treated","properly treated","properly treatment","No improvement"],
+ans:"properly treated"
+},
+
+{
+q:"But what of the young people whom are part of the cricket crowds, some of who are presumably born in England?",
+opt:[
+"who are part of the cricket crowds, some of who are presumably born in England",
+"No improvement",
+"whom are part of the cricket crowds, some of whom are presumably born in England",
+"who are part of the cricket crowds, some of whom are presumably born in England"
+],
+ans:"who are part of the cricket crowds, some of whom are presumably born in England"
+},
+
+{
+q:"There has been a noticeable fall in the number of children dying from malnutrition.",
+opt:["noticeable falling","No improvement","noticeably falling","noticeably falls"],
+ans:"No improvement"
+},
+
+{
+q:"Scientists have predicted that the cultivation of rice will be affected severe.",
+opt:["affect severe","No improvement","effecting severely","affected severely"],
+ans:"affected severely"
+},
+
+{
+q:"Mary doesn’t like cartoons because they are loud, so she doesn’t watched them.",
+opt:["do not watched this","doesn’t watch them","No improvement","does watching them"],
+ans:"doesn’t watch them"
+},
+
+{
+q:"The number of women working outside homes has been steady increasing.",
+opt:["has been steadily","had been steadier","No improvement","have been steady"],
+ans:"has been steadily"
+},
+
+{
+q:"I didn't have times to watch the whole movie.",
+opt:["time to watch","timer to watched","time to watching","No improvement"],
+ans:"time to watch"
+},
+
+{
+q:"Being a rainy day, we had to abandon the race.",
+opt:["Having been a rainy day","It being a rainy day","It been a rainy day","No improvement required"],
+ans:"It being a rainy day"
+},
+
+{
+q:"Today, of course, non-believers are still regarded for suspicion and even hatred in some circles, but many die every day with little notice or comment about their lack of faith.",
+opt:[
+"Still regarded of suspicion and even hatred in",
+"Still regarded for suspicion and even hatred at",
+"Still regarded with suspicion and even hatred in",
+"No improvement"
+],
+ans:"Still regarded with suspicion and even hatred in"
+},
+
+{
+q:"The baby steps taken by some States in labour reforms need to be scaled up to remove the hurdles for micro units in achievment the scale of operations.",
+opt:[
+"hurdles after micro-units in achieving the scale of operations",
+"hurdles for micro-units in achieving the scale of operations",
+"hurdles for micro-units in achieve the scale of operations",
+"No improvement"
+],
+ans:"hurdles for micro-units in achieving the scale of operations"
+},
+
+ 
+
+{
+q:"The World Health Organization (WHO) estimates that immunisation save lives of 2.5 million people annually and protects millions more from child mortality, birth defects and lifelong disabilities.",
+opt:["Saves lives of","Saves life of","Save life of","No improvement"],
+ans:"Saves lives of"
+},
+
+{
+q:"The 1973 OPEC oil crisis and the Persian Gulf war of 1991 brought India to it's knees.",
+opt:["to its knees","towards its knees","into its knees","No improvement"],
+ans:"to its knees"
+},
+
+{
+q:"Bonding over meals is an inherent social experience.",
+opt:[
+"Inherent social experienced.",
+"Inherently socially experience.",
+"Inherently social experience.",
+"No improvement"
+],
+ans:"No improvement"
+},
+
+{
+q:"The lines between assembly, protest, riot, revolt and rebellion are probably narrower than we would like to believe, and the way they're perceived by the public has eternity ramifications.",
+opt:[
+"has lasting ramifications",
+"is lasting ramifications",
+"are lasting ramifications",
+"No improvement"
+],
+ans:"has lasting ramifications"
+},
+
+{
+q:"Grey seals around the UK appear to be do well despite the 50% mortality rate of seal pups at National Trust locations.",
+opt:["Be doing well","Be thrive well","Be bloom well","No Improvement"],
+ans:"Be doing well"
+},
+
+{
+q:"The UK's 63 largest towns and cities - defined here as built-up urban areas with 135,000 or more people - accounts for almost half of all of the country's carbon dioxide emissions.",
+opt:[
+"Causes almost",
+"Account for almost",
+"Results in almost",
+"No improvement"
+],
+ans:"Account for almost"
+},
+
+{
+q:"Instead of being constrain by wires and cables, satellites can beam internet access down to the ground from space.",
+opt:[
+"Being restrain by",
+"Being subjugate by",
+"Being constrained by",
+"No improvement"
+],
+ans:"Being constrained by"
+},
+
+{
+q:"The need for social contact begins early and grows in sophistication and specific as we mature.",
+opt:[
+"and specificity as",
+"and specifically as",
+"and specifiable as",
+"No Improvement"
+],
+ans:"and specificity as"
+},
+
+{
+q:"The negotiation was a long and exhausted process, but the board finally accepted the proposition.",
+opt:[
+"longing and exhausted process",
+"long and exhausted processing",
+"long and exhausting process",
+"No Improvement"
+],
+ans:"long and exhausting process"
+},
+
+{
+q:"The chief minister was accuse of conspiring against the king, and tried for treason.",
+opt:[
+"chief ministerial was accuse",
+"chief minister was accusing",
+"chief minister was accused",
+"No Improvement"
+],
+ans:"chief minister was accused"
+},
+
+{
+q:"The object of the meeting was to pinpoint the flaws for the policy and attempt to find effective solutions for them.",
+opt:[
+"pinpoint the flaws of the policy",
+"pinpointing the flaws of the policy",
+"pinpoint the flawed of the policy",
+"No correction required"
+],
+ans:"pinpoint the flaws of the policy"
+},
+
+{
+q:"Concrete is considered as one of the more widely used construction materials in the world.",
+opt:[
+"more widely usable",
+"more wide used",
+"most widely used",
+"No improvement"
+],
+ans:"most widely used"
+},
+
+{
+q:"Jet injectors use pressure to deliver vaccines and other immunizations directly onto the skin.",
+opt:[
+"direct onto the",
+"direct onto a",
+"directly into the",
+"No Improvement"
+],
+ans:"directly into the"
+},
+
+{
+q:"Your bonus will dependent the quality of your work.",
+opt:["is dependable","depends on","being dependent","No Improvement"],
+ans:"depends on"
+},
+
+{
+q:"Biomimetic is the term who represents the study and imitation of nature’s methods, mechanisms, and processes.",
+opt:[
+"who represent the",
+"which represent a",
+"which represents the",
+"No improvement"
+],
+ans:"which represents the"
+},
+
+{
+q:"She asked from me that I had seen the movie or not.",
+opt:[
+"No substitution required",
+"to me that I saw",
+"me whether I had seen",
+"from me if I had seen"
+],
+ans:"me whether I had seen"
+},
+
+{
+q:"They who want to play should leave the class.",
+opt:[
+"Those who wants",
+"Those who want",
+"They whom want",
+"No substitution required"
+],
+ans:"Those who want"
+},
+
+{
+q:"He promised to deliver the goods yesterday, did he?",
+opt:["didn’t he","would be","isn’t it","No substitution required"],
+ans:"didn’t he"
+},
+
+{
+q:"Don’t lose sight of your goal lest you should fail.",
+opt:[
+"such that you should",
+"No substitution required",
+"lest you shouldn’t",
+"unless you shouldn’t"
+],
+ans:"No substitution required"
+},
+
+{
+q:"No sooner she had put the baby to sleep when a loud noise woke him up.",
+opt:[
+"Scarcely had she",
+"As soon as she had",
+"No substitution required",
+"No sooner she did"
+],
+ans:"Scarcely had she"
+}
+
+
+];
+
+
+
+let current=0,answers={},time=900,interval,submitted=false;
+
+function playSound(id){ document.getElementById(id).play(); }
+
+function loadQ(){
+let q=questions[current];
+document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+let optDiv=document.getElementById("options");
+optDiv.innerHTML="";
+
+q.opt.forEach(o=>{
+let d=document.createElement("div");
+d.className="option";
+d.innerText=o;
+
+if(answers[current]==o) d.classList.add("selected");
+
+d.onclick=()=>{
+if(submitted) return;
+playSound("clickSound");
+answers[current]=o;
+document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+d.classList.add("selected");
+document.getElementById("btn"+current).classList.add("attempted");
+}
+optDiv.appendChild(d);
+});
+
+if(submitted) review();
+}
+
+function review(){
+let q=questions[current];
+
+document.querySelectorAll(".option").forEach(opt=>{
+opt.classList.remove("selected");
+
+if(opt.innerText===q.ans){
+opt.classList.add("correct");
+}
+
+if(answers[current] && answers[current]!==q.ans && opt.innerText===answers[current]){
+opt.classList.add("wrong");
+}
+});
+}
+
+function createPanel(){
+let p=document.getElementById("panel");
+questions.forEach((_,i)=>{
+let b=document.createElement("button");
+b.innerText=i+1;
+b.className="qbtn";
+b.id="btn"+i;
+b.onclick=()=>{current=i;loadQ();}
+p.appendChild(b);
+});
+}
+
+function nextQ(){ 
+  if(current < questions.length - 1){
+    current++;
+    loadQ();
+  } else {
+    submitQuiz(); // last question pe auto submit (optional but best)
+  }
+}
+function clearAns(){ if(!submitted){ delete answers[current]; loadQ(); } }
+
+function submitQuiz(){
+submitted=true;
+playSound("submitSound");
+clearInterval(interval);
+
+let c=0,w=0;
+questions.forEach((q,i)=>{
+if(!answers[i]) return;
+if(answers[i]==q.ans) c++; else w++;
+});
+
+let score=c-(w*0.25);
+let percent=(score/questions.length)*100;
+/* percentile fake realistic */
+let percentile=Math.min(99,Math.floor(percent+Math.random()*10));
+
+let rank="Beginner";
+if(percent>=80) rank="Topper 🏆";
+else if(percent>=60) rank="Advanced";
+else if(percent>=40) rank="Average";
+
+document.getElementById("result").innerHTML=
+`<h3>Score: ${score}</h3>
+<p>Correct: ${c} | Wrong: ${w}</p>
+<p>Percent: ${percent.toFixed(2)}%</p>
+<p>Percentile: ${percentile}</p>
+<h3>Rank: ${rank}</h3>`;
+
+loadQ();
+}
+
+function timerRun(){
+interval=setInterval(()=>{
+time--;
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("timer").innerText=`${m}:${s<10?"0":""+s}`;
+if(time<=0) submitQuiz();
+},1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+
+</body>
+</html>

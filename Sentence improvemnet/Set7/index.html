@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SSC CGL Pro Mock Test</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0b1220;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  text-align:center;
+  padding:15px;
+  background:#dc2626;
+  font-size:20px;
+  font-weight:bold;
+}
+
+/* LAYOUT */
+.main{
+  display:flex;
+  flex-wrap:wrap;
+  width:95%;
+  margin:auto;
+}
+
+.left{ flex:2; }
+.right{ flex:1; }
+
+.card{
+  background:#111827;
+  padding:15px;
+  border-radius:12px;
+  margin:10px;
+}
+
+/* OPTIONS */
+.option{
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  background:#1f2937;
+  cursor:pointer;
+}
+.option:hover{ background:#374151; }
+
+.selected{ background:#2563eb !important; }
+.correct{ background:#16a34a !important; }
+.wrong{ background:#dc2626 !important; }
+
+/* BUTTONS */
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.primary{ background:#2563eb; color:white;}
+.danger{ background:#dc2626; color:white;}
+.submit{ background:#16a34a; color:white;}
+
+/* PANEL */
+.qbtn{
+  width:40px;
+  height:40px;
+  margin:4px;
+  border:none;
+  border-radius:6px;
+  background:#374151;
+  color:white;
+}
+.attempted{ background:#f59e0b !important; }
+
+/* TIMER */
+.timer{ color:#facc15; font-size:18px; }
+
+/* MOBILE */
+@media(max-width:768px){
+  .main{ flex-direction:column; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">SSC CGL MOCK TEST (Sentence Improvement) </div>
+
+<div style="text-align:center;">
+⏱ Time Left: <span id="timer" class="timer">15:00</span>
+</div>
+
+<div class="main">
+
+<div class="left">
+<div class="card">
+<h3 id="question"></h3>
+<div id="options"></div>
+
+<button class="primary" onclick="nextQ()">Save & Next</button>
+<button class="danger" onclick="clearAns()">Clear</button>
+<button class="submit" onclick="submitQuiz()">Submit</button>
+
+<div id="result"></div>
+</div>
+</div>
+
+<div class="right">
+<div class="card" id="panel"></div>
+</div>
+
+</div>
+
+<!-- SOUND -->
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="submitSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+ 
+
+let questions = [
+
+{
+q:"Jimmy danced his way to glory, laughing all the way to the bank after winning the trophy.",
+opt:["towards winning the trophy","along winning the trophy","to winning the trophy","No substitution"],
+ans:"No substitution"
+},
+
+{
+q:"She was a special education teacher for dyslexic children by an elementary school in Kenya.",
+opt:["on an elementary school","among an elementary school","at an elementary school","for an elementary school"],
+ans:"at an elementary school"
+},
+
+{
+q:"The news that the examination were been cancelled upset all our plans.",
+opt:["had been","was been","No substitution required","have been"],
+ans:"had been"
+},
+
+{
+q:"I did not get many sleep last night as my sister was running a high fever.",
+opt:["much sleep","most sleep","some sleep","none sleep"],
+ans:"much sleep"
+},
+
+{
+q:"He appealed for the court to change its decision.",
+opt:["No substitution","appealed for the court","appealed the court","appealed to the court"],
+ans:"appealed to the court"
+},
+
+{
+q:"The famous actor, along with his close family members, were attending the annual day function at his son’s school.",
+opt:["has attending","are attending","was attending","am attending"],
+ans:"was attending"
+},
+
+{
+q:"Some children surprisingly take on their grandparents in appearance.",
+opt:["taking after","take later","No substitution","take after"],
+ans:"take after"
+},
+
+{
+q:"The most memory time of Diwali is when you light diyas with your family.",
+opt:["most agonising time","most memorable time","most memorising time","No substitution"],
+ans:"most memorable time"
+},
+
+{
+q:"How much books do you think can this box hold?",
+opt:["any books","very books","many books","little books"],
+ans:"many books"
+},
+
+{
+q:"Ben was always been a good father.",
+opt:["had been always","was always being","had always been","No substitution required"],
+ans:"had always been"
+},
+
+{
+q:"Ria’s mother equally divided the chocolates among both her daughters.",
+opt:["between","No substitution required","amongst","among"],
+ans:"between"
+},
+
+{
+q:"They’re buying appliances from there friends who were moving to their hometown.",
+opt:["from they’re friends","No substitution","from them friends","from their friends"],
+ans:"from their friends"
+},
+
+{
+q:"It was getting difficult for him to bear with his partner’s behaviour.",
+opt:["to bank on","to bear out","No substitution","to bail out"],
+ans:"No substitution"
+},
+
+{
+q:"Music soothes and relieves you of any stress and negative emotions.",
+opt:["would soothes and relief","No substitution","soothe and reliefs","will soothe and relief"],
+ans:"No substitution"
+},
+
+{
+q:"Having turned up on the proposal, I felt disappointed over the entire issue.",
+opt:["turning up","No substitution","turned down","turning down"],
+ans:"turned down"
+},
+
+{
+q:"You can follow the instructions faithful, to avoid being disqualified.",
+opt:["should follow the instructions faithfully","No substitution required","shall be followed by the instructions faithfully","cannot follow the instructions faithfully"],
+ans:"should follow the instructions faithfully"
+},
+
+{
+q:"Emily’s stoic silence conveyed a grim picture in her growing strife within the family.",
+opt:["No substitution","of the growing strife within her family","without her growing strife within the family","across the growing strife within her family"],
+ans:"of the growing strife within her family"
+},
+
+{
+q:"The poet compared the lovely young woman with a beautiful rose.",
+opt:["beside a beautiful rose","amid a beautiful rose","by a beautiful rose","to a beautiful rose"],
+ans:"to a beautiful rose"
+},
+
+{
+q:"The Philippines is the second largest archipelago with over 7,000 islands.",
+opt:["second large archipelago","second largely archipelago","No substitution","second largest archipelago"],
+ans:"No substitution"
+},
+
+{
+q:"The situation in the city is now fully under control.",
+opt:["beside","No substitution","below","beneath"],
+ans:"No substitution"
+}
+
+];
+
+
+let current=0,answers={},time=900,interval,submitted=false;
+
+function playSound(id){ document.getElementById(id).play(); }
+
+function loadQ(){
+let q=questions[current];
+document.getElementById("question").innerText="Q"+(current+1)+". "+q.q;
+
+let optDiv=document.getElementById("options");
+optDiv.innerHTML="";
+
+q.opt.forEach(o=>{
+let d=document.createElement("div");
+d.className="option";
+d.innerText=o;
+
+if(answers[current]==o) d.classList.add("selected");
+
+d.onclick=()=>{
+if(submitted) return;
+playSound("clickSound");
+answers[current]=o;
+document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+d.classList.add("selected");
+document.getElementById("btn"+current).classList.add("attempted");
+}
+optDiv.appendChild(d);
+});
+
+if(submitted) review();
+}
+
+function review(){
+let q=questions[current];
+
+document.querySelectorAll(".option").forEach(opt=>{
+opt.classList.remove("selected");
+
+if(opt.innerText===q.ans){
+opt.classList.add("correct");
+}
+
+if(answers[current] && answers[current]!==q.ans && opt.innerText===answers[current]){
+opt.classList.add("wrong");
+}
+});
+}
+
+function createPanel(){
+let p=document.getElementById("panel");
+questions.forEach((_,i)=>{
+let b=document.createElement("button");
+b.innerText=i+1;
+b.className="qbtn";
+b.id="btn"+i;
+b.onclick=()=>{current=i;loadQ();}
+p.appendChild(b);
+});
+}
+
+function nextQ(){ 
+  if(current < questions.length - 1){
+    current++;
+    loadQ();
+  } else {
+    submitQuiz(); // last question pe auto submit (optional but best)
+  }
+}
+function clearAns(){ if(!submitted){ delete answers[current]; loadQ(); } }
+
+function submitQuiz(){
+submitted=true;
+playSound("submitSound");
+clearInterval(interval);
+
+let c=0,w=0;
+questions.forEach((q,i)=>{
+if(!answers[i]) return;
+if(answers[i]==q.ans) c++; else w++;
+});
+
+let score=c-(w*0.25);
+let percent=(score/questions.length)*100;
+/* percentile fake realistic */
+let percentile=Math.min(99,Math.floor(percent+Math.random()*10));
+
+let rank="Beginner";
+if(percent>=80) rank="Topper 🏆";
+else if(percent>=60) rank="Advanced";
+else if(percent>=40) rank="Average";
+
+document.getElementById("result").innerHTML=
+`<h3>Score: ${score}</h3>
+<p>Correct: ${c} | Wrong: ${w}</p>
+<p>Percent: ${percent.toFixed(2)}%</p>
+<p>Percentile: ${percentile}</p>
+<h3>Rank: ${rank}</h3>`;
+
+loadQ();
+}
+
+function timerRun(){
+interval=setInterval(()=>{
+time--;
+let m=Math.floor(time/60);
+let s=time%60;
+document.getElementById("timer").innerText=`${m}:${s<10?"0":""+s}`;
+if(time<=0) submitQuiz();
+},1000);
+}
+
+createPanel();
+loadQ();
+timerRun();
+
+</script>
+
+</body>
+</html>
